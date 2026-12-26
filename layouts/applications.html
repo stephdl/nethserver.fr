@@ -1,0 +1,36 @@
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn">
+      <div>
+        <h1 id="t-page">Les applications</h1>
+        <p class="lead">Choisissez un usage, puis l’application qui va avec. Vous les installez toutes depuis la même interface web.</p>
+      </div>
+      <svg viewBox="14 26 272 246" aria-hidden="true" focusable="false">
+      {{ partial "drawings/house.html" . }}
+    </svg>
+    </div>
+  </section>
+
+  <section class="alt" aria-label="Applications par usage">
+    <div class="wrap">
+      <ul class="boxes flush">
+        {{- range hugo.Data.applications }}
+        <li class="box"><h2>{{ .usage }}</h2><p class="app">avec {{ .applications }}</p><p class="instead">Remplace {{ .remplace }}.</p><p class="from">{{ .origine }}</p></li>
+        {{- end }}
+      </ul>
+    </div>
+  </section>
+
+  <section id="depots" aria-labelledby="t-dep">
+    <div class="wrap">
+      <h2 id="t-dep">D’où viennent les applications</h2>
+      <dl class="legend">
+        <div><dt>Dépôt officiel</dt><dd>L’application est proposée dès l’installation.</dd></div>
+        <div><dt>NethForge</dt><dd>C’est le dépôt de la communauté NethServer. Vous l’activez dans les réglages.</dd></div>
+        <div><dt>Dépôt tiers</dt><dd>Un membre publie l’application. Vous ajoutez son dépôt à la main. Ni Nethesis ni la communauté ne l’ont relue. Regardez qui la maintient.</dd></div>
+      </dl>
+      <p class="more"><a href="https://nethserver.github.io/ns8-apps/">Voir les 250 applications et plus du catalogue</a> (certaines descriptions sont en anglais)</p>
+    </div>
+  </section>
+{{ end }}

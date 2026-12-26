@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ .Title }}</title>
-<meta name="description" content="{{ .Description }}">
+<title>{{ block "title" . }}{{ .Title }}{{ end }}</title>
+<meta name="description" content="{{ block "description" . }}{{ .Description }}{{ end }}">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="{{ relURL "favicon.svg" }}">
 {{- /* Le nom change avec le contenu, un ancien CSS en cache ne sert pas avec du nouveau HTML. */}}
@@ -15,7 +15,8 @@
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 
-{{ partial "drawings/sprite.html" . }}
+{{/* Vide par défaut : Go ignore une redéfinition vide, une page ne pourrait pas retirer le sprite. */ -}}
+{{ block "sprite" . }}{{ end }}
 {{ partial "header.html" . }}
 
 <main id="contenu" tabindex="-1">
