@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "devDependencies": {
+    "pa11y-ci": "5.0.0"
+  }
+}
