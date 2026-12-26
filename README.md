@@ -33,10 +33,19 @@ Pour construire le site dans le dossier `public/` :
 
 ## Modifier un texte
 
-- Le texte de la page d'accueil est dans `layouts/home.html`.
+Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
+
+| Page | Texte | Titre et description |
+|---|---|---|
+| Accueil | `layouts/home.html` | `content/_index.md` |
+| Applications | `layouts/applications.html` | `content/applications.md` |
+| Installer | `layouts/installer.html` | `content/installer.md` |
+| Communauté | `layouts/communaute.html` | `content/communaute.md` |
+| Mentions légales | `layouts/mentions-legales.html` | `content/mentions-legales.md` |
+| Page introuvable (404) | `layouts/404.html` | `layouts/404.html` |
+
 - L'en-tête est dans `layouts/_partials/header.html`.
 - Le pied de page est dans `layouts/_partials/footer.html`.
-- Le titre et la description de la page sont dans `content/_index.md`.
 
 ## Modifier une carte
 
@@ -47,13 +56,15 @@ Les cartes sont dans `data/applications.yaml`. Une carte a quatre champs :
 - `remplace` : le service remplacé. La page ajoute « Remplace » devant et le point final.
 - `origine` : le dépôt d'où vient l'application.
 
-Une carte s'affiche sur l'accueil si elle a un bloc `accueil`. Ce bloc donne un texte plus court. Il remplace seulement les champs qu'il contient. L'ordre du fichier est l'ordre d'affichage.
+Chaque carte s'affiche sur la page Applications. Elle s'affiche aussi sur l'accueil si elle a un bloc `accueil`. Ce bloc donne un texte plus court. Il remplace seulement les champs qu'il contient. L'ordre du fichier est l'ordre d'affichage.
 
-Pour une espace insécable, écrivez `\u00a0` dans un texte entre guillemets doubles.
+Un bloc `accueil:` vide ne montre pas la carte sur l'accueil. Écrivez `accueil: {}` pour la montrer avec ses textes longs.
+
+Un texte qui contient ` : ` doit être entre guillemets doubles. Pour une espace insécable, écrivez `\u00a0` dans un texte entre guillemets doubles.
 
 ## Changer la version de Hugo
 
-Modifiez les deux lignes de `hugo.version`. La somme est dans le fichier `checksums.txt` de la [publication Hugo](https://github.com/gohugoio/hugo/releases). Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
+Modifiez les deux lignes de `hugo.version`. La somme est dans le fichier `hugo_<version>_checksums.txt` de la [publication Hugo](https://github.com/gohugoio/hugo/releases). Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
 
 ## Licences
 
