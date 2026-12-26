@@ -1,0 +1,102 @@
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-hero">
+  <div class="wrap hero">
+    <div class="hero-text">
+      <h1 id="t-hero"><span>Hébergez vos données.</span> <span>Chez vous.</span></h1>
+      <p class="lead">NethServer 8 installe le mail, les fichiers, l’agenda et la visio sur votre propre serveur. C’est un logiciel libre, avec une communauté francophone.</p>
+      <div class="actions">
+        <a class="btn plate" href="{{ relURL "installer/" }}">Installer NethServer</a>
+        <a class="btn btn-line" href="https://community.nethserver.org/">Poser une question</a>
+      </div>
+    </div>
+
+    <svg class="house" viewBox="0 0 600 560" role="img" aria-label="Façade d’une maison au numéro 8. Aux fenêtres, des classeurs, un calendrier et un appel vidéo. Près de la porte, une boîte aux lettres.">
+      {{- /* Les formes sont à part : les autres pages les recadrent. */}}
+      {{ partial "drawings/house.html" . }}
+    </svg>
+  </div>
+  </section>
+
+  <section id="applications" class="alt" aria-labelledby="t-app">
+    <div class="wrap">
+      <h2 id="t-app">Que voulez-vous rapatrier chez vous&nbsp;?</h2>
+      <p class="intro">Commencez par un seul usage. Vous ajouterez les autres quand vous voudrez, depuis la même interface web.</p>
+      <ul class="boxes">
+        {{- /* Le bloc accueil remplace seulement les champs qu'il donne. */}}
+        {{- range where hugo.Data.applications "accueil" "ne" nil }}
+        {{- $c := merge . .accueil }}
+        <li class="box"><h3>{{ $c.usage }}</h3><p class="app">avec {{ $c.applications }}</p><p class="instead">Remplace {{ $c.remplace }}.</p><p class="from">{{ $c.origine }}</p></li>
+        {{- end }}
+      </ul>
+      <p class="more"><a href="{{ relURL "applications/" }}">Voir plus d’applications</a> et <a href="{{ relURL "applications/#depots" }}">comprendre les trois dépôts</a></p>
+    </div>
+  </section>
+
+  <section id="pour-qui" aria-labelledby="t-who">
+    <div class="wrap">
+      <h2 id="t-who">Pour qui</h2>
+      <div class="who">
+        <article>
+          <svg viewBox="0 0 270 170" aria-hidden="true" focusable="false">
+            <path class="s-thing2" d="M35 76 135 14l100 62z"/><path class="s-thing2" d="M188 14h20v44h-20z"/>
+            <path class="s-wall" d="M52 76h166v94H52z"/>
+            <path class="s-stone" d="M112 98h46v72h-46z"/><path class="s-shut" d="M117 103h36v67h-36z"/>
+            <path class="s-glass" d="M70 98h28v34H70zM172 98h28v34h-28z"/><path class="s-stone" d="M66 132h36v6H66zM168 132h36v6h-36zM82 98h4v34h-4zM184 98h4v34h-4z"/>
+            <circle class="s-stone" cx="135" cy="52" r="12"/><circle class="s-glass" cx="135" cy="52" r="8"/>
+          </svg>
+          <h3>Les particuliers</h3>
+          <p>Rangez les photos et les papiers de la famille sur votre machine. Partagez un agenda à la maison. Apprenez à votre rythme, une application après l’autre.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 270 170" aria-hidden="true" focusable="false">
+            <path class="s-stone" d="M20 62h230v10H20z"/><path class="s-wall" d="M28 72h214v98H28z"/><path class="s-stone" d="M85 62 135 26l50 36z"/>
+            <path class="s-plate" d="M88 80h94v20H88z"/><path class="l-white" d="M98 90h74"/>
+            <path class="s-stone" d="M100 108h70v62h-70z"/><path class="s-shut" d="M105 113h28v57h-28zM137 113h28v57h-28z"/>
+            <path class="s-glass" d="M42 100h38v44H42zM190 100h38v44h-38z"/><path class="s-stone" d="M38 144h46v6H38zM186 144h46v6h-46zM59 100h4v44h-4zM207 100h4v44h-4z"/>
+            <path class="s-stone" d="M133 4h4v26h-4z"/><path class="s-thing2" d="M137 5h30l-7 8 7 8h-30z"/>
+          </svg>
+          <h3>Les associations</h3>
+          <p>Gardez les comptes rendus et les fichiers du bureau au même endroit. Donnez une adresse à chaque rôle, comme tresorerie@. Quand l’équipe change, les documents restent.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 270 170" aria-hidden="true" focusable="false">
+            <path class="s-stone" d="M30 8h210v8H30z"/><path class="s-wall" d="M36 16h198v154H36z"/>
+            <path class="s-glass" d="M58 30h30v36H58zM120 30h30v36h-30zM182 30h30v36h-30z"/><path class="s-stone" d="M54 66h38v5H54zM116 66h38v5h-38zM178 66h38v5h-38z"/>
+            <path class="s-shutd" d="M44 104h182v66H44z"/><path class="s-glass" d="M52 118h108v40H52zM172 118h44v52h-44z"/>
+            <path class="s-stone" d="M40 84h190l10 28H30z"/><path class="s-thing2" d="M40 84h24l-6 28H30zM88 84h24l-3 28H83zM136 84h24l4 28h-26zM184 84h23l8 28h-26z"/>
+            <path class="s-thing" d="M64 140h18v18H64zM90 134h14v24H90z"/><path class="s-thing2" d="M114 144h26v14h-26z"/>
+          </svg>
+          <h3>Les petites entreprises</h3>
+          <p>Réunissez le mail, les fichiers partagés et la messagerie d’équipe sur un serveur que vous choisissez. Si vous voulez un contrat, l’éditeur Nethesis propose un <a href="https://www.nethserver.org/subscription">abonnement payant</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="installation" class="alt" aria-labelledby="t-how">
+    <div class="wrap">
+      <h2 id="t-how">Comment ça marche</h2>
+      <div class="how">
+        <ol class="steps brief">
+          <li><span class="num plate" aria-hidden="true">1</span><h3>Préparez un serveur.</h3></li>
+          <li><span class="num plate" aria-hidden="true">2</span><h3>Installez NethServer 8.</h3></li>
+          <li><span class="num plate" aria-hidden="true">3</span><h3>Ajoutez vos applications.</h3></li>
+        </ol>
+        <div class="need">
+          <h3>Ce qu’il vous faut</h3>
+          <p>Un serveur ou un VPS sous Rocky Linux 9, un nom de domaine et un peu de DNS. Ensuite, un peu de temps pour suivre les mises à jour.</p>
+          <p><a href="{{ relURL "installer/" }}">Voir les étapes et les prérequis</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="communaute" aria-labelledby="t-com">
+    <div class="wrap">
+      <h2 id="t-com">Vous n’êtes pas seul devant votre serveur</h2>
+      <p class="intro">Posez vos questions sur le forum officiel de NethServer, même si vous débutez. On y écrit surtout en anglais. Un message court et simple suffit, même traduit.</p>
+      <div class="actions"><a class="btn plate" href="https://community.nethserver.org/">Poser une question</a></div>
+      <p class="more"><a href="{{ relURL "communaute/" }}">Donner un coup de main</a></p>
+    </div>
+  </section>
+{{ end }}
