@@ -31,6 +31,37 @@ Pour construire le site dans le dossier `public/` :
 ~/.local/bin/hugo --panicOnWarning
 ```
 
+## Vérifier le site
+
+Il faut Hugo, installé comme ci-dessus, Python 3.11 ou plus et Node 22.13+ ou 24+.
+
+Installez pa11y-ci et son navigateur une fois :
+
+```bash
+(cd checks && npm ci --ignore-scripts)
+(cd checks && npx --no puppeteer browsers install chrome-headless-shell)
+```
+
+Puis lancez les contrôles et les tests du vérificateur :
+
+```bash
+python3 checks/check.py
+python3 checks/test_check.py
+```
+
+`check.py` construit le site et cherche :
+
+- les liens internes cassés et les ancres absentes ;
+- les images sans texte alternatif ;
+- les ressources chargées depuis un autre domaine ;
+- les adresses vides, par exemple `src=""` ;
+- les éléments `<style>` et `<base>`, et les attributs `style=` ;
+- les erreurs d'accessibilité WCAG 2 AA, en mode clair et en mode sombre.
+
+Les nouvelles pages sont vérifiées sans rien déclarer. Une page de redirection, par exemple un alias de Hugo, n'est pas testée pour l'accessibilité. Son nom est affiché et sa cible est vérifiée. Les liens vers d'autres sites ne sont pas testés. GitHub lance la même commande sur chaque pull request.
+
+Sur Ubuntu, Chrome peut afficher « No usable sandbox ». La [page de Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md) explique quoi faire.
+
 ## Modifier un texte
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
