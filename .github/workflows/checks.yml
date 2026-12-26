@@ -1,0 +1,52 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  # A run on main has its own group, so it is never cancelled.
+  group: checks-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Hugo
+        run: |
+          . ./hugo.version
+          F=hugo_${HUGO_VERSION}_linux-amd64.tar.gz
+          D=$(mktemp -d)
+          curl -fsSL -o "$D/$F" "https://github.com/gohugoio/hugo/releases/download/v$HUGO_VERSION/$F"
+          echo "$HUGO_SHA256  $D/$F" | sha256sum -c -
+          mkdir -p ~/.local/bin
+          tar -xzf "$D/$F" -C ~/.local/bin hugo
+
+      # Ubuntu blocks the Chrome sandbox for a downloaded browser.
+      - name: Allow the Chrome sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Install pa11y-ci and its browser
+        working-directory: checks
+        run: |
+          npm ci --ignore-scripts
+          npx --no puppeteer browsers install chrome-headless-shell
+
+      - name: Check the site
+        run: python3 checks/check.py
+
+      - name: Test the checker
+        if: ${{ !cancelled() }}
+        run: python3 checks/test_check.py
