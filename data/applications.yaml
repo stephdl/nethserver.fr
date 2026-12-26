@@ -1,0 +1,44 @@
+- usage: Vos fichiers
+  applications: Nextcloud ou Samba
+  remplace: Google Drive ou un NAS
+  origine: Dépôt officiel
+  accueil:
+    applications: Nextcloud
+    remplace: Google Drive
+
+- usage: Vos e-mails
+  applications: Mail et Roundcube ou SOGo
+  remplace: Gmail
+  origine: "Mail et Roundcube\u00a0: dépôt officiel. SOGo\u00a0: NethForge"
+  accueil:
+    applications: Mail
+    origine: Dépôt officiel
+
+- usage: Votre agenda et vos contacts
+  applications: WebTop ou SOGo
+  remplace: Google Agenda
+  origine: "WebTop\u00a0: dépôt officiel. SOGo\u00a0: NethForge"
+  accueil:
+    applications: WebTop
+    origine: Dépôt officiel
+
+- usage: Vos mots de passe
+  applications: Vaultwarden ou Passbolt
+  remplace: LastPass
+  origine: NethForge
+  accueil:
+    applications: Vaultwarden
+
+- usage: Vos visios
+  applications: Jitsi ou BigBlueButton
+  remplace: Zoom
+  origine: Dépôt tiers
+  accueil:
+    applications: Jitsi
+
+- usage: Vos devis et factures
+  applications: Dolibarr ou Odoo
+  remplace: un logiciel de gestion en ligne
+  origine: Dépôt tiers
+  accueil:
+    applications: Dolibarr

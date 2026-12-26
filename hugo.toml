@@ -1,0 +1,4 @@
+baseURL = "https://www.nethserver.fr/"
+title = "nethserver.fr"
+disableKinds = ["rss", "sitemap", "taxonomy", "term"]
+disableHugoGeneratorInject = true
