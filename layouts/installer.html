@@ -1,0 +1,63 @@
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn">
+      <div>
+        <h1 id="t-page">Installer NethServer 8</h1>
+        <p class="lead">Il y a trois étapes. Il faut aussi un peu de préparation, surtout si c’est votre premier serveur.</p>
+      </div>
+      <svg viewBox="290 304 304 256" aria-hidden="true" focusable="false">
+      {{ partial "drawings/house.html" . }}
+    </svg>
+    </div>
+  </section>
+
+  <section aria-label="Étapes et prérequis">
+    <div class="wrap">
+      <div class="how flush">
+        <ol class="steps">
+          <li><span class="num plate" aria-hidden="true">1</span><div><h2>Préparez un serveur</h2><p>Prenez une machine chez vous ou louez un VPS. Installez dessus Rocky Linux 9, sans rien d’autre. Donnez-lui une adresse IP fixe et un nom, par exemple serveur.mondomaine.fr.</p></div></li>
+          <li><span class="num plate" aria-hidden="true">2</span><div><h2>Installez NethServer 8</h2><p>Vous lancez une commande dans le terminal, puis vous redémarrez. Il existe aussi une image prête à l’emploi pour Proxmox et VMware. La suite se passe dans votre navigateur.</p></div></li>
+          <li><span class="num plate" aria-hidden="true">3</span><div><h2>Ajoutez vos applications</h2><p>Choisissez une application et cliquez pour l’installer. Donnez-lui un nom dans votre DNS, par exemple fichiers.mondomaine.fr. Programmez ensuite vos sauvegardes.</p></div></li>
+        </ol>
+        <aside class="need" aria-labelledby="t-need">
+          <h2 id="t-need">Ce qu’il vous faut</h2>
+          <dl>
+            <dt>Un serveur ou un VPS</dt>
+            <dd>Au minimum 2&nbsp;cœurs x86-64, 2&nbsp;Go de mémoire et un SSD de 40&nbsp;Go. Prévoyez plus selon vos applications. Un Raspberry Pi ne convient pas.</dd>
+            <dt>Le système</dt>
+            <dd>Rocky Linux 9.</dd>
+            <dt>Un nom de domaine et un peu de DNS</dt>
+            <dd>Chaque application a son adresse. Le mail demande des réglages en plus.</dd>
+            <dt>Un peu de suivi</dt>
+            <dd>Vous êtes responsable de votre serveur. Sans abonnement, vous lancez vous-même les mises à jour de NethServer et de ses applications.</dd>
+          </dl>
+          <p class="src"><a href="https://docs.nethserver.org/docs/administrator-manual/installation/system_requirements">Lire les prérequis officiels</a> (en anglais)</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="capot" class="alt" aria-labelledby="t-hood">
+    <div class="wrap">
+      <h2 id="t-hood">Sous le capot</h2>
+      <dl class="legend hood">
+        <div><dt>Des conteneurs Podman</dt><dd>Chaque application tourne dans ses propres conteneurs, le plus souvent sans droits root. systemd les démarre et les surveille.</dd></div>
+        <div><dt>Un ou plusieurs serveurs</dt><dd>Commencez avec une seule machine. Ajoutez-en d’autres plus tard&nbsp;: elles forment un cluster, relié par un VPN WireGuard. Déplacez vos applications de l’une à l’autre depuis l’interface.</dd></div>
+        <div><dt>Un seul compte par personne</dt><dd>L’annuaire est intégré&nbsp;: Samba Active Directory pour les postes Windows et les dossiers partagés, ou OpenLDAP, plus léger. Le même mot de passe ouvre les applications reliées à l’annuaire.</dd></div>
+        <div><dt>Des sauvegardes intégrées</dt><dd>Elles sont chiffrées et programmées à l’heure de votre choix, vers un partage Windows, un stockage S3 ou Backblaze B2.</dd></div>
+        <div><dt>Une surveillance intégrée</dt><dd>Prometheus suit les métriques de vos serveurs. Activez les alertes par e-mail et les graphiques Grafana depuis les réglages.</dd></div>
+        <div><dt>Le HTTPS inclus</dt><dd>Demandez un certificat Let’s Encrypt gratuit pour vos applications, sans ligne de commande.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-go">
+    <div class="wrap">
+      <h2 id="t-go">Votre serveur est prêt&nbsp;?</h2>
+      <p class="intro">Le téléchargement se fait sur le site officiel de NethServer, en anglais.</p>
+      <div class="actions"><a class="btn plate" href="https://www.nethserver.org/download">Télécharger NethServer 8</a></div>
+      <p class="after">C’est installé&nbsp;? <a href="https://community.nethserver.org/">Venez dire bonjour sur le forum.</a></p>
+    </div>
+  </section>
+{{ end }}

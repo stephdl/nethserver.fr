@@ -1,0 +1,45 @@
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn">
+      <div>
+        <h1 id="t-page">La communauté</h1>
+        <p class="lead">Vous n’êtes pas seul devant votre serveur. Posez une question, ou donnez un coup de main.</p>
+      </div>
+      <svg viewBox="14 300 272 232" aria-hidden="true" focusable="false">
+      {{ partial "drawings/house.html" . }}
+    </svg>
+    </div>
+  </section>
+
+  <section class="alt" aria-label="Demander et aider">
+    <div class="wrap">
+      <div class="pair flush">
+        <div>
+          <h2>Posez une question</h2>
+          <p>Tout se passe sur le forum officiel de NethServer. Dites ce que vous essayez de faire, ce que vous voyez et quelle version vous utilisez.</p>
+          <p>Le forum est international. On y écrit surtout en anglais. Un message court et simple suffit, même traduit.</p>
+          <a class="btn plate" href="https://community.nethserver.org/">Poser une question</a>
+        </div>
+        <div>
+          <h2>Donnez un coup de main</h2>
+          <p>Il n’est pas nécessaire de savoir programmer.</p>
+          <ul class="ways">
+            <li><a href="https://community.nethserver.org/">Présentez-vous</a> et accueillez les nouveaux.</li>
+            <li><a href="https://hosted.weblate.org/projects/ns8/">Traduisez l’interface</a> en français.</li>
+            <li><a href="https://github.com/NethServer/ns8-docs">Améliorez la documentation</a> quand une page n’est pas claire.</li>
+            <li><a href="https://community.nethserver.org/c/app/26">Testez les applications</a> et dites ce qui ne marche pas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-tell">
+    <div class="wrap">
+      <h2 id="t-tell">Racontez votre installation</h2>
+      <p class="intro">Vous utilisez NethServer 8 chez vous, dans une association ou dans une entreprise&nbsp;? Votre retour aidera ceux qui hésitent. Nous publierons ici de vrais témoignages, avec l’accord de leurs auteurs.</p>
+      <p class="more"><a href="https://community.nethserver.org/c/testimonals/22">Écrire un témoignage sur le forum</a></p>
+    </div>
+  </section>
+{{ end }}

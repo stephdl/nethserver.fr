@@ -1,0 +1,32 @@
+{{ define "title" }}Page introuvable sur nethserver.fr{{ end }}
+{{ define "description" }}Cette page est introuvable sur nethserver.fr. Repartez de l’accueil, ou allez voir les applications, les étapes d’installation et la communauté.{{ end }}
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn">
+      <div>
+        <h1 id="t-page">Page introuvable</h1>
+        <p class="lead">Vérifiez l’adresse, ou repartez de l’accueil.</p>
+        <div class="actions"><a class="btn plate" href="{{ relURL "" }}">Revenir à l’accueil</a></div>
+      </div>
+      <svg viewBox="314 26 272 246" aria-hidden="true" focusable="false">
+        <rect class="s-stone" x="382" y="38" width="136" height="180"/>
+        <rect class="s-shutd" x="392" y="48" width="116" height="160"/>
+        <use href="#volet" x="393" y="48" width="56" height="160"/><use href="#volet" x="451" y="48" width="56" height="160"/>
+        <rect class="s-stone" x="374" y="208" width="152" height="12"/>
+        <rect class="s-plate" x="400" y="232" width="100" height="32" rx="4"/><text class="label" x="450" y="254">?</text>
+      </svg>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-else">
+    <div class="wrap">
+      <h2 id="t-else">Où aller maintenant&nbsp;?</h2>
+      <ul class="ways">
+        <li><a href="{{ relURL "applications/" }}">Les applications</a> à installer sur votre serveur.</li>
+        <li><a href="{{ relURL "installer/" }}">Les étapes d’installation</a> et les prérequis.</li>
+        <li><a href="{{ relURL "communaute/" }}">La communauté</a>, pour poser une question ou donner un coup de main.</li>
+      </ul>
+    </div>
+  </section>
+{{ end }}

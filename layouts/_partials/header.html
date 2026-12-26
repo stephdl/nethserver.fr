@@ -3,9 +3,9 @@
     <a class="wordmark plate" href="{{ relURL "" }}"{{ if .IsHome }} aria-current="page"{{ end }}>nethserver.fr</a>
     <nav aria-label="Navigation principale">
       <ul>
-        <li><a href="{{ relURL "applications/" }}">Applications</a></li>
-        <li><a class="plate" href="{{ relURL "installer/" }}">Installer</a></li>
-        <li><a href="{{ relURL "communaute/" }}">Communauté</a></li>
+        <li><a href="{{ relURL "applications/" }}"{{ if eq .RelPermalink (relURL "applications/") }} aria-current="page"{{ end }}>Applications</a></li>
+        <li><a class="plate" href="{{ relURL "installer/" }}"{{ if eq .RelPermalink (relURL "installer/") }} aria-current="page"{{ end }}>Installer</a></li>
+        <li><a href="{{ relURL "communaute/" }}"{{ if eq .RelPermalink (relURL "communaute/") }} aria-current="page"{{ end }}>Communauté</a></li>
       </ul>
     </nav>
   </div>

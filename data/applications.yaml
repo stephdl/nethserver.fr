@@ -22,12 +22,27 @@
     applications: WebTop
     origine: Dépôt officiel
 
+- usage: Vos discussions d’équipe
+  applications: Mattermost
+  remplace: Slack
+  origine: Dépôt officiel
+
+- usage: Vos documents à plusieurs
+  applications: Collabora Online, dans Nextcloud, ou CryptPad
+  remplace: Google Docs et Microsoft 365
+  origine: "Collabora\u00a0: NethForge. CryptPad\u00a0: dépôt tiers"
+
 - usage: Vos mots de passe
   applications: Vaultwarden ou Passbolt
   remplace: LastPass
   origine: NethForge
   accueil:
     applications: Vaultwarden
+
+- usage: Votre site web
+  applications: WordPress, Webserver ou LAMP
+  remplace: un hébergement web mutualisé
+  origine: NethForge
 
 - usage: Vos visios
   applications: Jitsi ou BigBlueButton
@@ -36,9 +51,24 @@
   accueil:
     applications: Jitsi
 
+- usage: Vos photos
+  applications: Immich
+  remplace: Google Photos
+  origine: Dépôt tiers
+
 - usage: Vos devis et factures
   applications: Dolibarr ou Odoo
   remplace: un logiciel de gestion en ligne
   origine: Dépôt tiers
   accueil:
     applications: Dolibarr
+
+- usage: Votre parc et vos tickets
+  applications: GLPI ou Zammad
+  remplace: Zendesk
+  origine: Dépôt tiers
+
+- usage: Vos papiers numérisés
+  applications: Paperless-ngx
+  remplace: les classeurs et les scans éparpillés
+  origine: NethForge

@@ -6,7 +6,7 @@
     </div>
     <ul>
       <li><a href="https://www.nethserver.org/">Site officiel de NethServer</a></li>
-      <li><a href="{{ relURL "mentions-legales/" }}">Mentions légales</a></li>
+      <li><a href="{{ relURL "mentions-legales/" }}"{{ if eq .RelPermalink (relURL "mentions-legales/") }} aria-current="page"{{ end }}>Mentions légales</a></li>
     </ul>
   </div>
 </footer>

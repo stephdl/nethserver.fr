@@ -191,3 +191,4 @@ footer li a { display: inline-block; padding: .25rem 0; }
 .label { font: 700 19px var(--text); fill: #fff; text-anchor: middle; }
 .house-number { font: 700 31px var(--display); }
 .sprite { position: absolute; }
+.flush { margin-top: 0; }
