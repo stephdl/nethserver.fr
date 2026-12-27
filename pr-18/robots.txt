@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://stephdl.github.io/nethserver.fr/pr-18/sitemap.xml
