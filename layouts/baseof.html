@@ -6,6 +6,18 @@
 <title>{{ block "title" . }}{{ .Title }}{{ end }}</title>
 <meta name="description" content="{{ block "description" . }}{{ .Description }}{{ end }}">
 <meta name="color-scheme" content="light dark">
+{{- /* Une valeur mal tapée donnerait un aperçu sans noindex. */}}
+{{- if not (in (slice "production" "development" "preview") hugo.Environment) }}
+{{- errorf "Environnement inconnu : %s" hugo.Environment }}
+{{- end }}
+{{- if or (eq .Kind "404") (eq hugo.Environment "preview") }}
+<meta name="robots" content="noindex">
+{{- end }}
+{{- /* La page 404 est envoyée pour toute adresse, elle n'en a pas à elle. */}}
+{{- if ne .Kind "404" }}
+<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "opengraph.html" . }}
+{{- end }}
 <link rel="icon" href="{{ relURL "favicon.svg" }}">
 {{- /* Le nom change avec le contenu, un ancien CSS en cache ne sert pas avec du nouveau HTML. */}}
 {{- with resources.Get "css/site.css" | fingerprint }}

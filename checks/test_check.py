@@ -3,19 +3,115 @@
 import tempfile, unittest
 from pathlib import Path
 
-from check import check
+from check import check, check_seo
 
 ROOT = 'https://www.nethserver.fr/'
 SUB = 'https://exemple.test/a/b/'
 
 
-def faults(files, base=ROOT):
+def faults(files, base=ROOT, checker=check, **options):
     with tempfile.TemporaryDirectory() as temp:
         for name, text in files.items():
             path = Path(temp, name)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding='utf-8')
-        return check(temp, base)
+        return checker(temp, base, **options)
+
+
+def seo_site(base=ROOT, preview=False):
+    """Return the files of a site with no SEO fault."""
+    def page(title, address, noindex):
+        head = f'<title>{title}</title><meta name="description" content="d">'
+        head += f'<link rel="canonical" href="{address}">' if address else ''
+        head += '<meta name="robots" content="noindex">' if noindex else ''
+        return f'{head}<h1>x</h1><svg><title>drawing</title></svg>'
+
+    sitemap = ''.join(f'<url><loc>{address}</loc></url>' for address in (base, f'{base}apps/'))
+    return {
+        'index.html': page('Home', base, preview),
+        'apps/index.html': page('Apps', f'{base}apps/', preview),
+        '404.html': page('Lost', None, True),
+        'sitemap.xml': f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>',
+        'robots.txt': f'User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n',
+    }
+
+
+class SeoTest(unittest.TestCase):
+    def faults(self, name=None, old='', new='', base=ROOT, preview=False):
+        """Check a valid site where `old` became `new` in the file `name`."""
+        files = seo_site(base, preview)
+        if name:
+            self.assertIn(old, files[name])
+            files[name] = files[name].replace(old, new, 1)
+        return faults(files, base, check_seo, preview=preview)
+
+    def assert_fault(self, expected, *change, **options):
+        found = self.faults(*change, **options)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn(expected, found[0])
+
+    def test_valid_sites(self):
+        self.assertEqual(self.faults(), [])
+        self.assertEqual(self.faults(base=SUB, preview=True), [])
+
+    def test_title(self):
+        title = '<title>Apps</title>'
+        for new in ('', '<title> </title>', title * 2):
+            with self.subTest(new):
+                self.assert_fault('apps/index.html: one non-empty <title>', 'apps/index.html', title, new)
+        self.assert_fault('index.html: same title as apps/index.html', 'index.html', 'Home', 'Apps')
+        self.assert_fault('apps/index.html: same title as 404.html', 'apps/index.html', 'Apps', 'Lost')
+
+    def test_description(self):
+        meta = '<meta name="description" content="d">'
+        for new in ('', '<meta name="description" content=" ">', meta * 2):
+            with self.subTest(new):
+                self.assert_fault('index.html: one non-empty description', 'index.html', meta, new)
+
+    def test_h1(self):
+        for new in ('', '<h1>x</h1><h1>y</h1>'):
+            with self.subTest(new):
+                self.assert_fault('index.html: one h1 is needed', 'index.html', '<h1>x</h1>', new)
+
+    def test_canonical(self):
+        link = f'<link rel="canonical" href="{ROOT}apps/">'
+        for new in ('', link * 2, link.replace('apps/', 'apps'), link.replace('apps/', ''),
+                    link.replace('www.', '')):
+            with self.subTest(new):
+                self.assert_fault('apps/index.html: canonical must be', 'apps/index.html', link, new)
+        self.assert_fault('404.html: canonical must be []', '404.html', '<h1>', f'{link}<h1>')
+
+    def test_noindex(self):
+        meta = '<meta name="robots" content="noindex">'
+        self.assert_fault('index.html: noindex is not allowed', 'index.html', '<h1>', f'{meta}<h1>')
+        self.assert_fault('404.html: noindex is missing', '404.html', meta, '')
+        self.assert_fault('apps/index.html: noindex is missing', 'apps/index.html', meta, '', preview=True)
+
+    def test_sitemap(self):
+        files = seo_site()
+        del files['sitemap.xml']
+        self.assertEqual(faults(files, checker=check_seo, preview=False), ['sitemap.xml: file is missing'])
+        entry = f'<url><loc>{ROOT}apps/</loc></url>'
+        for new in ('', entry + f'<url><loc>{ROOT}404.html</loc></url>',
+                    entry + f'<url><loc>{ROOT}no/</loc></url>', entry * 2):
+            with self.subTest(new):
+                self.assert_fault('sitemap.xml: must list', 'sitemap.xml', entry, new)
+
+    def test_robots(self):
+        files = seo_site()
+        del files['robots.txt']
+        self.assertEqual(faults(files, checker=check_seo, preview=False), ['robots.txt: file is missing'])
+        self.assert_fault('nothing may be disallowed: /', 'robots.txt', 'Allow: /', 'Disallow: /')
+        self.assertEqual(self.faults('robots.txt', 'Allow: /', 'Disallow:'), [])
+        line = f'Sitemap: {ROOT}sitemap.xml'
+        for new in ('', f'Sitemap: {SUB}sitemap.xml'):
+            with self.subTest(new):
+                self.assert_fault('robots.txt: line is missing', 'robots.txt', line, new)
+
+    def test_redirect_is_skipped(self):
+        files = seo_site()
+        files['old/index.html'] = f'<meta http-equiv="refresh" content="0; url={ROOT}">'
+        self.assertEqual(faults(files, checker=check_seo, preview=False), [])
 
 
 class CheckTest(unittest.TestCase):
