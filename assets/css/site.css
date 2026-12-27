@@ -89,10 +89,14 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .top li a.plate { color: var(--plate-ink); font-weight: 700; padding: .5rem 1rem; }
 .top li a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
 .top li a.plate[aria-current] { text-decoration-thickness: 2px; text-underline-offset: .2em; }
+/* La zone à toucher dépasse la plaque, pour atteindre 44 px sans la grossir. */
+.top .plate { position: relative; }
+.top .plate::after { content: ""; position: absolute; inset: -.15rem 0; }
 
 @media (max-width: 30rem) {
   .top nav { width: 100%; }
   .top ul { justify-content: space-between; column-gap: .4rem; font-size: .95rem; }
+  .top li a { padding-block: .65rem; }
   .top li a.plate { padding-inline: .75rem; }
 }
 
@@ -131,6 +135,8 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 @media (min-width: 48rem) { .legend { grid-template-columns: repeat(3, 1fr); } }
 .more { margin-top: 2rem; }
 .more a { font-weight: 700; }
+/* Zone à toucher de 44 px. Sur un lien en ligne, elle ne déplace pas le texte. */
+.touch { padding-block: .75rem; }
 
 /* Étapes */
 .how { display: grid; gap: 3rem; margin-top: 2.75rem; }
@@ -180,7 +186,7 @@ footer { background: var(--alt); padding-block: 2.5rem; border-top: 14px solid v
 footer .wrap { display: grid; gap: 1.25rem 3rem; }
 footer strong { font-family: var(--display); font-size: 1.15rem; }
 footer p + p { margin-top: .4rem; color: var(--ink-soft); max-width: 38rem; }
-footer li a { display: inline-block; padding: .25rem 0; }
+footer li a { display: inline-block; padding: .5rem 0; }
 @media (min-width: 48rem) { footer .wrap { grid-template-columns: 1fr auto; } }
 
 /* Dessins */

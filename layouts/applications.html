@@ -14,7 +14,7 @@
 
   <section class="alt" aria-label="Applications par usage">
     <div class="wrap">
-      <p class="more flush"><a href="#depots">D’où viennent les applications&nbsp;?</a></p>
+      <p class="more flush"><a class="touch" href="#depots">D’où viennent les applications&nbsp;?</a></p>
       <ul class="boxes">
         {{- range hugo.Data.applications }}
         <li class="box"><h2>{{ .usage }}</h2><p class="app">avec {{ .applications }}</p><p class="instead">Remplace {{ .remplace }}.</p><p class="from">{{ .origine }}</p></li>
@@ -31,7 +31,7 @@
         <div><dt>À activer dans les réglages (NethForge)</dt><dd>NethForge est le dépôt de la communauté NethServer. Vous l’activez dans les réglages.</dd></div>
         <div><dt>À ajouter à la main (dépôt tiers)</dt><dd>Un membre publie l’application. Vous ajoutez son dépôt à la main. Ni Nethesis ni la communauté ne l’ont relue. Regardez qui la maintient.</dd></div>
       </dl>
-      <p class="more"><a href="https://nethserver.github.io/ns8-apps/">Voir les 250 applications et plus du catalogue</a> (certaines descriptions sont en anglais)</p>
+      <p class="more"><a class="touch" href="https://nethserver.github.io/ns8-apps/">Voir les 250 applications et plus du catalogue</a> (certaines descriptions sont en anglais)</p>
       <div class="actions"><a class="btn plate" href="{{ relURL "installer/" }}">Voir les étapes d’installation</a></div>
     </div>
   </section>

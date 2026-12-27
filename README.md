@@ -144,7 +144,7 @@ Le guide pour mettre le site sur un NethServer 8 est dans [`serveur/`](serveur/)
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
 
-Chaque titre doit être unique. Le titre et la description servent aussi aux balises Open Graph, lues lors d'un partage.
+Chaque titre doit être unique. Le titre et la description servent aussi aux balises Open Graph, lues lors d'un partage. L'image de partage est la même pour toutes les pages.
 
 | Page | Texte | Titre et description |
 |---|---|---|
@@ -172,6 +172,19 @@ Chaque carte s'affiche sur la page Applications. Elle s'affiche aussi sur l'accu
 Un bloc `accueil:` vide ne montre pas la carte sur l'accueil. Écrivez `accueil: {}` pour la montrer avec ses textes longs.
 
 Un texte qui contient ` : ` doit être entre guillemets doubles. Pour une espace insécable, écrivez `\u00a0` dans un texte entre guillemets doubles.
+
+## Refaire l'image de partage
+
+Les réseaux sociaux affichent `assets/share.png` quand on partage une page. Sa source est `assets/share.svg`. Elle contient une copie du dessin de `layouts/_partials/drawings/house.html` : si la maison change, changez les deux.
+
+Il faut les polices Noto Serif et Noto Sans, et le navigateur installé dans « Vérifier le site ». Modifiez `assets/share.svg`, puis lancez :
+
+```bash
+CHROME=$(ls -d ~/.cache/puppeteer/chrome-headless-shell/*/*/chrome-headless-shell | tail -1)
+"$CHROME" --screenshot=assets/share.png --window-size=1200,630 assets/share.svg
+```
+
+Regardez l'image avant de l'ajouter. Son adresse change avec son contenu : les réseaux sociaux prennent donc la nouvelle. Si le texte de l'image change, changez aussi `og:image:alt` dans `layouts/baseof.html`.
 
 ## Changer la version de Hugo
 
