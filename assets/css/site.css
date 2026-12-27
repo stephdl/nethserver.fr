@@ -19,6 +19,7 @@
   --thing-2: #b4502f;
   --paper: #ffffff;
   --pavement: #8f98a8;
+  --ground: #8f98a8;
   --focus: #1b2440;
   --display: Rockwell, "Rockwell Nova", "Roboto Slab", "Sitka Heading", "Noto Serif", "DejaVu Serif", Georgia, serif;
   --text: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
@@ -43,6 +44,7 @@
     --glass: #ffd77a;
     --paper: #fffaf0;
     --pavement: #0b101c;
+    --ground: #6b7894;
     --focus: #ffd77a;
   }
 }
@@ -60,6 +62,8 @@ ul, ol { list-style: none; }
 a { color: var(--link); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+/* main ne reçoit le focus que par le lien d'évitement, ce n'est pas une commande. */
+main:focus-visible { outline: none; }
 [id] { scroll-margin-top: 1.5rem; }
 section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .alt { background: var(--alt); }
@@ -144,7 +148,7 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 
 /* Pour qui */
 .who { display: grid; gap: 3rem; margin-top: 2.75rem; }
-.who svg { display: block; width: 100%; max-width: 17rem; height: auto; border-bottom: 6px solid var(--pavement); }
+.who svg { display: block; width: 100%; max-width: 17rem; height: auto; border-bottom: 6px solid var(--ground); }
 .who h3 { font-size: 1.5rem; margin-top: 1.25rem; }
 .who p { margin-top: .6rem; }
 @media (min-width: 48rem) { .who { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
