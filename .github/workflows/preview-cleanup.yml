@@ -1,0 +1,76 @@
+name: preview-cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  remove:
+    name: remove
+    # The author is tested, because the actor changes when someone else closes the pull request.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+      pull-requests: read
+    concurrency:
+      group: gh-pages
+      # By default only one job can wait, and the others are cancelled.
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Remove the previews of closed pull requests
+        run: |
+          gh auth setup-git
+          URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
+          PAGES=$RUNNER_TEMP/pages
+          FOUND=0
+          git ls-remote --exit-code "$URL" refs/heads/gh-pages || FOUND=$?
+          case $FOUND in
+            0) git clone --depth 1 --branch gh-pages "$URL" "$PAGES" ;;
+            2)
+              echo "There is no gh-pages branch, so nothing to remove"
+              exit 0
+              ;;
+            *)
+              echo "::error::Cannot read the gh-pages branch"
+              exit 1
+              ;;
+          esac
+
+          cd "$PAGES"
+          # GitHub may run nothing when a pull request with a conflict closes, so all folders are checked.
+          for DIR in pr-*/; do
+            NUMBER=${DIR#pr-}
+            NUMBER=${NUMBER%/}
+            [[ $NUMBER =~ ^[0-9]+$ ]] || continue
+            STATE=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq .state)
+            if [ "$STATE" = closed ]; then
+              echo "Removing pr-$NUMBER"
+              rm -rf "./pr-${NUMBER:?}"
+            fi
+          done
+          git add --all
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet -m "chore: remove closed previews"
+            git push origin gh-pages
+          fi
+
+          # A push made with the workflow token may not start a Pages build.
+          if REPLY=$(gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>&1); then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          elif [[ $REPLY == *"(HTTP 404)"* ]]; then
+            echo "::warning::GitHub Pages is off, the previews are not online"
+          else
+            echo "$REPLY"
+            exit 1
+          fi

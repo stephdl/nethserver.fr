@@ -74,6 +74,18 @@ Les nouvelles pages sont vérifiées sans rien déclarer. Une page de redirectio
 
 Sur Ubuntu, Chrome peut afficher « No usable sandbox ». La [page de Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md) explique quoi faire.
 
+## Voir l'aperçu d'une pull request
+
+Chaque pull request a un aperçu à l'adresse `https://stephdl.github.io/nethserver.fr/pr-N/`. `N` est le numéro de la pull request.
+
+L'adresse est aussi dans le résumé du workflow `checks`, dans l'onglet Actions. L'aperçu est en ligne après quelques minutes. Chaque nouveau commit le met à jour. Si un contrôle échoue, l'aperçu ne change pas.
+
+L'aperçu disparaît quand la pull request est fermée ou fusionnée.
+
+Il n'y a pas d'aperçu pour une pull request ouverte depuis un fork ou par Dependabot. Les contrôles sont lancés quand même.
+
+Un aperçu peut rester en ligne si la pull request avait un conflit à sa fermeture. La prochaine fermeture d'une pull request du dépôt le retire. Pour le retirer tout de suite, relancez une exécution récente du workflow `preview-cleanup`.
+
 ## Modifier un texte
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.

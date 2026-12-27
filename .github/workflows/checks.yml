@@ -12,6 +12,9 @@ concurrency:
   group: checks-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+env:
+  PREVIEW_URL: https://stephdl.github.io/nethserver.fr/pr-${{ github.event.pull_request.number }}/
+
 jobs:
   checks:
     name: checks
@@ -50,3 +53,121 @@ jobs:
       - name: Test the checker
         if: ${{ !cancelled() }}
         run: python3 checks/test_check.py
+
+      # A failure here must not turn the checks red, the preview job then finds no files.
+      - name: Build the preview
+        id: build
+        # The author is tested, because the actor changes when someone else updates the pull request.
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
+        continue-on-error: true
+        run: |
+          ~/.local/bin/hugo --panicOnWarning --environment preview \
+            --baseURL "$PREVIEW_URL" --destination "$RUNNER_TEMP/site"
+
+      - name: Keep the preview for the next job
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  preview:
+    name: preview
+    needs: checks
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+      pull-requests: read
+    concurrency:
+      group: gh-pages
+      # By default only one job can wait, and the others are cancelled.
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview
+          path: ${{ runner.temp }}/site
+
+      - name: Check the files
+        run: |
+          cd "$RUNNER_TEMP/site"
+          if [ ! -f index.html ]; then
+            echo "::error::index.html is missing"
+            exit 1
+          fi
+          REFUSED=$(find . ! -type f ! -type d -o -name '.?*')
+          if [ -n "$REFUSED" ]; then
+            echo "::error::Links, special files and hidden files are not allowed"
+            echo "$REFUSED"
+            exit 1
+          fi
+          INDEXED=$(find . -name '*.html' ! -exec grep -qF '<meta name="robots" content="noindex">' {} \; -print)
+          if [ -n "$INDEXED" ]; then
+            echo "::error::noindex is missing"
+            echo "$INDEXED"
+            exit 1
+          fi
+
+      - name: Publish the preview
+        run: |
+          # The pull request may have changed while this job was waiting for its turn.
+          PULL=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.state + " " + .head.sha')
+          if [ "$PULL" != "open $HEAD_SHA" ]; then
+            echo "Nothing published: the pull request is closed or has a newer commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          gh auth setup-git
+          URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
+          PAGES=$RUNNER_TEMP/pages
+          FOUND=0
+          git ls-remote --exit-code "$URL" refs/heads/gh-pages || FOUND=$?
+          case $FOUND in
+            0) git clone --depth 1 --branch gh-pages "$URL" "$PAGES" ;;
+            2)
+              git init --initial-branch gh-pages "$PAGES"
+              git -C "$PAGES" remote add origin "$URL"
+              ;;
+            *)
+              echo "::error::Cannot read the gh-pages branch"
+              exit 1
+              ;;
+          esac
+
+          cd "$PAGES"
+          rm -rf "./pr-${NUMBER:?}"
+          cp -r "$RUNNER_TEMP/site" "pr-$NUMBER"
+          touch .nojekyll
+          git add --all
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --quiet -m "chore: publish pr-$NUMBER"
+            git push origin gh-pages
+          fi
+
+          # A push made with the workflow token may not start a Pages build.
+          if REPLY=$(gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>&1); then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          elif [[ $REPLY == *"(HTTP 404)"* ]]; then
+            echo "::warning::GitHub Pages is off, the previews are not online"
+          else
+            echo "$REPLY"
+            exit 1
+          fi
+          echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
