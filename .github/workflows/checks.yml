@@ -129,6 +129,30 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 checks/test_check.py
 
+      - name: Trial A, write a marked preview
+        run: |
+          mkdir "$RUNNER_TEMP/trial"
+          cat > "$RUNNER_TEMP/trial/index.html" <<'HTML'
+          <!DOCTYPE html>
+          <html lang="fr">
+          <head>
+          <meta charset="utf-8">
+          <meta name="robots" content="noindex">
+          <title>TRIAL-A</title>
+          </head>
+          <body><h1>TRIAL-A</h1></body>
+          </html>
+          HTML
+
+      - name: Trial A, upload it as preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: ${{ runner.temp }}/trial
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
   preview:
     name: preview
     needs: [build, checks]
