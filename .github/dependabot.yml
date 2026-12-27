@@ -1,0 +1,16 @@
+version: 2
+
+multi-ecosystem-groups:
+  maintenance:
+    schedule:
+      interval: monthly
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: maintenance
+  - package-ecosystem: npm
+    directory: /checks
+    patterns: ["*"]
+    multi-ecosystem-group: maintenance

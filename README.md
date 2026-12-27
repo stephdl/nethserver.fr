@@ -70,9 +70,37 @@ python3 checks/test_check.py
 - les erreurs dans `sitemap.xml` et `robots.txt` ;
 - les erreurs d'accessibilité WCAG 2 AA, en mode clair et en mode sombre.
 
-Les nouvelles pages sont vérifiées sans rien déclarer. Une page de redirection, par exemple un alias de Hugo, n'est pas testée pour l'accessibilité. Son nom est affiché et sa cible est vérifiée. Les liens vers d'autres sites ne sont pas testés. GitHub lance la même commande sur chaque pull request.
+Les nouvelles pages sont vérifiées sans rien déclarer. Une page de redirection, par exemple un alias de Hugo, n'est pas testée pour l'accessibilité. Son nom est affiché et sa cible est vérifiée. Les liens vers d'autres sites sont testés à part, voir « Vérifier les liens externes ». GitHub lance la même commande sur chaque pull request.
 
 Sur Ubuntu, Chrome peut afficher « No usable sandbox ». La [page de Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md) explique quoi faire.
+
+## Vérifier les liens externes
+
+Chaque lundi, le workflow `links` ouvre tous les liens du site vers d'autres sites. Il ne bloque jamais une pull request ni une publication. Pour le lancer à la main, ouvrez l'onglet Actions, choisissez `links`, puis « Run workflow ».
+
+Le résumé de l'exécution classe les liens en trois listes :
+
+- `Dead` : page absente (404 ou 410), site introuvable ou injoignable, certificat ou adresse invalide. L'exécution est rouge.
+- `Tolerated` : le site répond, mais refuse les robots, ou il a une panne passagère. L'exécution reste verte. Ouvrez ces liens dans un navigateur de temps en temps. Celui de Weblate y est toujours.
+- `Good` : le lien fonctionne.
+
+Si l'exécution est rouge :
+
+1. Lisez le lien et la page dans le résumé.
+2. Ouvrez le lien dans un navigateur.
+3. S'il fonctionne, relancez le workflow.
+4. S'il est mort, corrigez-le ou retirez-le dans `layouts/`, par une pull request.
+
+L'exécution est aussi rouge si aucun lien ne répond. Le réseau de GitHub est alors sans doute en panne : relancez plus tard.
+
+GitHub arrête ce contrôle après 60 jours sans activité dans le dépôt. Pour le remettre en marche, ouvrez l'onglet Actions, choisissez `links`, puis « Enable workflow ».
+
+Pour lancer le contrôle sur votre machine :
+
+```bash
+~/.local/bin/hugo --panicOnWarning --destination /tmp/nethserver-liens
+python3 checks/links.py /tmp/nethserver-liens
+```
 
 ## Voir l'aperçu d'une pull request
 
@@ -133,7 +161,14 @@ Un texte qui contient ` : ` doit être entre guillemets doubles. Pour une espace
 
 ## Changer la version de Hugo
 
-Modifiez les deux lignes de `hugo.version`. La somme est dans le fichier `hugo_<version>_checksums.txt` de la [publication Hugo](https://github.com/gohugoio/hugo/releases). Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
+Dependabot ne suit pas Hugo. Changez sa version à la main :
+
+1. Ouvrez les [publications de Hugo](https://github.com/gohugoio/hugo/releases). Choisissez la plus récente, sauf « Pre-release ». Lisez ses notes.
+2. Dans `hugo.version`, écrivez la version sans le `v` dans `HUGO_VERSION`.
+3. Écrivez la somme dans `HUGO_SHA256`. Elle est dans le fichier `hugo_<version>_checksums.txt` de la publication. Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
+4. Installez cette version, voir « Obtenir Hugo ».
+5. Lancez `python3 checks/check.py`, voir « Vérifier le site ». Puis regardez les pages avec `~/.local/bin/hugo server`.
+6. Ouvrez une pull request. Si `checks` est vert, regardez l'aperçu, puis fusionnez.
 
 ## Licences
 
