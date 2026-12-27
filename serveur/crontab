@@ -1,0 +1,2 @@
+# Bring the production branch online every 10 minutes. The timeout frees the lock if git hangs.
+*/10 * * * * www-data cd /app && flock -n /tmp/deploy.lock sh -c "timeout 300 git fetch -q origin production && git reset -q --hard FETCH_HEAD"
