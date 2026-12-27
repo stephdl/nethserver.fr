@@ -90,9 +90,6 @@ jobs:
           # GitHub allows a rerun for 30 days.
           retention-days: 30
 
-      - name: Trial C, fail the build
-        run: exit 1
-
   checks:
     name: checks
     needs: build
