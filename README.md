@@ -114,6 +114,16 @@ Il n'y a pas d'aperçu pour une pull request ouverte depuis un fork ou par Depen
 
 Un aperçu peut rester en ligne si la pull request avait un conflit à sa fermeture. La prochaine fermeture d'une pull request du dépôt le retire. Pour le retirer tout de suite, relancez une exécution récente du workflow `preview-cleanup`.
 
+## Voir l'aperçu de `main`
+
+L'aperçu de la branche `main` est toujours en ligne : <https://stephdl.github.io/nethserver.fr/main/>. Chaque page a `noindex`.
+
+Il est mis à jour après chaque fusion dans `main`, en quelques minutes. Si deux fusions sont très proches, seule la plus récente est publiée. Elle contient aussi les changements de l'autre.
+
+Si un contrôle ou la publication de l'aperçu échoue, l'ancien aperçu reste en ligne. Un échec de l'aperçu ne bloque pas la publication du site.
+
+Pour réessayer, ouvrez l'exécution du workflow `checks` de la dernière fusion, dans l'onglet Actions. Puis cliquez sur « Re-run all jobs ». C'est possible pendant 30 jours. Relancer une exécution plus ancienne ne change pas l'aperçu. La prochaine fusion réussie le met aussi à jour.
+
 ## Publier le site
 
 Fusionnez une pull request dans `main`. Si les contrôles passent, GitHub construit le site et l'ajoute à la branche `production`, dans le dossier `public/`. Si un contrôle échoue, `production` ne change pas.

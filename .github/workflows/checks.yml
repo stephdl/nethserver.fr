@@ -13,7 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PREVIEW_URL: https://stephdl.github.io/nethserver.fr/pr-${{ github.event.pull_request.number }}/
+  PAGES_URL: https://stephdl.github.io/nethserver.fr
+  # A push only happens on main, see the triggers above.
+  PREVIEW_DIR: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
 
 jobs:
   checks:
@@ -54,29 +56,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 checks/test_check.py
 
-      # A failure here must not turn the checks red, the preview job then finds no files.
-      - name: Build the preview
-        id: build
-        # The author is tested, because the actor changes when someone else updates the pull request.
-        if: >-
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]'
-        continue-on-error: true
-        run: |
-          ~/.local/bin/hugo --panicOnWarning --environment preview \
-            --baseURL "$PREVIEW_URL" --destination "$RUNNER_TEMP/site"
-
-      - name: Keep the preview for the next job
-        if: steps.build.outcome == 'success'
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: preview
-          path: ${{ runner.temp }}/site
-          if-no-files-found: error
-          overwrite: true
-          retention-days: 1
-
       # No continue-on-error: on main a failed build must turn the checks red.
       - name: Build the site
         if: github.event_name == 'push'
@@ -93,12 +72,41 @@ jobs:
           # GitHub allows a rerun for 30 days.
           retention-days: 30
 
+      # A failure here must not turn the checks red, the preview job then finds no files.
+      - name: Build the preview
+        id: build
+        # The author is tested, because the actor changes when someone else updates the pull request.
+        if: >-
+          github.event_name == 'push' ||
+          (github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]')
+        continue-on-error: true
+        # A hang must not use up the job time and block the publication of the site.
+        timeout-minutes: 1
+        run: |
+          ~/.local/bin/hugo --panicOnWarning --environment preview \
+            --baseURL "$PAGES_URL/$PREVIEW_DIR/" --destination "$RUNNER_TEMP/preview"
+
+      - name: Keep the preview for the next job
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview
+          path: ${{ runner.temp }}/preview
+          if-no-files-found: error
+          overwrite: true
+          # A push can be rerun for 30 days.
+          retention-days: ${{ github.event_name == 'push' && 30 || 1 }}
+
   preview:
     name: preview
     needs: checks
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -140,15 +148,31 @@ jobs:
 
       - name: Publish the preview
         run: |
-          # The pull request may have changed while this job was waiting for its turn.
-          PULL=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.state + " " + .head.sha')
-          if [ "$PULL" != "open $HEAD_SHA" ]; then
-            echo "Nothing published: the pull request is closed or has a newer commit." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-
           gh auth setup-git
           URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
+
+          # The pull request or main may have changed while this job was waiting for its turn.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            TIP=$(git ls-remote "$URL" refs/heads/main) || TIP=
+            TIP=${TIP%%[[:space:]]*}
+            if [ -z "$TIP" ]; then
+              echo "::error::Cannot read the main branch"
+              exit 1
+            fi
+            if [ "$TIP" != "$GITHUB_SHA" ]; then
+              echo "Nothing published: main has a newer commit." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            MESSAGE="chore: publish main $GITHUB_SHA"
+          else
+            PULL=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --jq '.state + " " + .head.sha')
+            if [ "$PULL" != "open $HEAD_SHA" ]; then
+              echo "Nothing published: the pull request is closed or has a newer commit." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            MESSAGE="chore: publish $PREVIEW_DIR"
+          fi
+
           PAGES=$RUNNER_TEMP/pages
           FOUND=0
           git ls-remote --exit-code "$URL" refs/heads/gh-pages || FOUND=$?
@@ -165,17 +189,17 @@ jobs:
           esac
 
           cd "$PAGES"
-          rm -rf "./pr-${NUMBER:?}"
-          cp -r "$RUNNER_TEMP/site" "pr-$NUMBER"
+          rm -rf "./${PREVIEW_DIR:?}"
+          cp -r "$RUNNER_TEMP/site" "$PREVIEW_DIR"
           touch .nojekyll
           git add --all
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit --quiet -m "chore: publish pr-$NUMBER"
+            git commit --quiet -m "$MESSAGE"
             git push origin gh-pages
           fi
-          echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Preview: $PAGES_URL/$PREVIEW_DIR/" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: publish
