@@ -1,0 +1,39 @@
+name: links
+
+on:
+  schedule:
+    # Monday, away from the start of the hour, when GitHub is busy.
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  links:
+    name: links
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Hugo
+        run: |
+          . ./hugo.version
+          F=hugo_${HUGO_VERSION}_linux-amd64.tar.gz
+          D=$(mktemp -d)
+          curl -fsSL -o "$D/$F" "https://github.com/gohugoio/hugo/releases/download/v$HUGO_VERSION/$F"
+          echo "$HUGO_SHA256  $D/$F" | sha256sum -c -
+          mkdir -p ~/.local/bin
+          tar -xzf "$D/$F" -C ~/.local/bin hugo
+
+      - name: Build the site
+        run: ~/.local/bin/hugo --panicOnWarning --destination "$RUNNER_TEMP/site"
+
+      - name: Check the links
+        # The default shell has no pipefail, so a dead link would look green.
+        shell: bash
+        run: python3 checks/links.py "$RUNNER_TEMP/site" | tee -a "$GITHUB_STEP_SUMMARY"

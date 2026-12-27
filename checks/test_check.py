@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Tests of the checker, on small sites. No Hugo and no browser needed."""
-import tempfile, unittest
+import errno, io, socket, ssl, tempfile, threading, unittest
+from http.client import RemoteDisconnected
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
+from urllib.error import URLError
 
+import links
 from check import check, check_seo
 
 ROOT = 'https://www.nethserver.fr/'
@@ -247,6 +253,155 @@ class CheckTest(unittest.TestCase):
 
     def test_no_page(self):
         self.assert_fault({'s.css': ''}, 'site: no page found: *.html')
+
+
+class StatusHandler(BaseHTTPRequestHandler):
+    """Answer the status named by the path: /404, or /503-200 for one status per request."""
+
+    def do_GET(self):
+        self.server.seen.append((self.path, self.headers['User-Agent']))
+        statuses = self.path.strip('/').split('/')[0].split('-')
+        count = sum(path == self.path for path, _ in self.server.seen)
+        status = int(statuses[min(count, len(statuses)) - 1])
+        self.send_response(status)
+        if 300 <= status < 400:
+            self.send_header('Location', self.path.partition('/to')[2] or self.path)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+class LinksTest(unittest.TestCase):
+    def setUp(self):
+        self.server = ThreadingHTTPServer(('127.0.0.1', 0), StatusHandler)
+        self.server.seen = []
+        # The default poll costs half a second at each shutdown.
+        threading.Thread(target=self.server.serve_forever, args=(0.01,), daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.url = f'http://127.0.0.1:{self.server.server_port}'
+
+    def run_links(self, *addresses):
+        found = {address: ['index.html'] for address in addresses}
+        results = links.ask_all(found, delays=(0, 0), pause=0)
+        return results, links.report(found, results)
+
+    def test_links_found(self):
+        page = ('<a href="https://a.test/x">a</a><map><area href="http://b.test/"></map>'
+                '<svg><a xlink:href="https://c.test/">c</a></svg><a href="//d.test/">d</a>')
+        found = faults({'index.html': page, '404.html': '<a href="https://e.test/">e</a>'}, checker=links.find_links)
+        self.assertEqual(sorted(found), ['http://b.test/', 'https://a.test/x', 'https://c.test/',
+                                         'https://d.test/', 'https://e.test/'])
+
+    def test_links_left_out(self):
+        page = (f'<a href="{ROOT}no/">x</a><a href="http://WWW.nethserver.fr/">x</a><a href="mailto:a@a.test">x</a>'
+                '<a href="tel:+33">x</a><link rel="canonical" href="https://a.test/"><a href="apps/">x</a>'
+                '<a href="#x">x</a><img src="https://a.test/i.png" alt=""><a>x</a>')
+        self.assertEqual(faults({'index.html': page}, checker=links.find_links), {})
+
+    def test_same_address_once(self):
+        found = faults({'index.html': '<a href="https://a.test/#one">x</a><a href="https://a.test/">x</a>',
+                        'apps/index.html': '<a href="https://a.test/#two">x</a>'}, checker=links.find_links)
+        self.assertEqual(found, {'https://a.test/': ['apps/index.html', 'index.html']})
+
+    def test_statuses(self):
+        for path, state, asked in (('200', 'good', 1), ('301/to/200', 'good', 2), ('301/to/404', 'dead', 6),
+                                   ('401', 'tolerated', 1), ('403', 'tolerated', 1), ('404', 'dead', 3),
+                                   ('410', 'dead', 3), ('429', 'tolerated', 1), ('500', 'tolerated', 3),
+                                   ('503', 'tolerated', 3), ('503-200', 'good', 2)):
+            with self.subTest(path):
+                self.server.seen.clear()
+                results, _ = self.run_links(f'{self.url}/{path}')
+                self.assertEqual(results[f'{self.url}/{path}'][0], state)
+                self.assertEqual(len(self.server.seen), asked)
+                self.assertEqual({agent for _, agent in self.server.seen}, {'weekly-link-check/1.0'})
+
+    def test_redirect_loop(self):
+        results, _ = self.run_links(f'{self.url}/302')
+        self.assertEqual(results[f'{self.url}/302'], ('tolerated', 'redirect not followed (302)'))
+
+    def test_network_errors(self):
+        for error, state, reason in (
+            (URLError(socket.gaierror(socket.EAI_NONAME, 'x')), 'dead', 'unknown host'),
+            (URLError(socket.gaierror(socket.EAI_AGAIN, 'x')), 'tolerated', 'temporary DNS error'),
+            (URLError(ConnectionRefusedError(errno.ECONNREFUSED, 'x')), 'dead', 'refused or unreachable'),
+            (URLError(OSError(errno.EHOSTUNREACH, 'x')), 'dead', 'refused or unreachable'),
+            (URLError(ssl.SSLCertVerificationError('x')), 'dead', 'bad certificate'),
+            (URLError(ssl.SSLError('x')), 'tolerated', 'TLS error'),
+            (URLError(TimeoutError()), 'tolerated', 'timeout'),
+            (TimeoutError(), 'tolerated', 'timeout'),
+            (RemoteDisconnected('x'), 'tolerated', 'connection closed'),
+        ):
+            with self.subTest(error=error), mock.patch('links.urlopen', side_effect=error):
+                self.assertEqual(links.ask('https://a.test/', 1)[:2], (state, reason))
+
+    def test_host_with_ipv4_and_ipv6(self):
+        addresses = [(family, socket.SOCK_STREAM, 0, '', ('a.test', 80))
+                     for family in (socket.AF_INET, socket.AF_INET6)]
+
+        def lookup(host, port, family=0, *rest):
+            return [address for address in addresses if family in (0, address[0])]
+
+        for error, expected in ((TimeoutError(), ('tolerated', 'timeout')),
+                                (ConnectionRefusedError(errno.ECONNREFUSED, 'x'), ('dead', 'refused or unreachable'))):
+            # A machine with no IPv6: its IPv6 address cannot be reached.
+            def connection(family, *args, error=error):
+                failure = error if family == socket.AF_INET else OSError(errno.ENETUNREACH, 'x')
+                return mock.Mock(**{'connect.side_effect': failure})
+
+            with self.subTest(error=error), mock.patch('socket.getaddrinfo', lookup), \
+                    mock.patch('socket.socket', connection), mock.patch('urllib.request.getproxies', dict):
+                self.assertEqual(links.ask('http://a.test/', 1)[:2], expected)
+
+    def test_main(self):
+        good, gone = f'{self.url}/200', f'{self.url}/404'
+        for addresses, code, line in (((good, gone), 1, f'- 404: `{gone}`'), ((good,), 0, f'- 200: `{good}`')):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as temp:
+                Path(temp, 'index.html').write_text(''.join(f'<a href="{a}">x</a>' for a in addresses))
+                with mock.patch('sys.argv', ['links.py', temp]), mock.patch('links.time.sleep'), \
+                        redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as stop:
+                    links.main()
+                self.assertEqual(stop.exception.code, code)
+                self.assertIn(line, output.getvalue())
+
+    def test_failure_then_success(self):
+        answer = mock.MagicMock()
+        answer.__enter__.return_value.status = 200
+        with mock.patch('links.urlopen', side_effect=[RemoteDisconnected('x'), answer]):
+            results, (_, red) = self.run_links('https://a.test/')
+        self.assertEqual(results['https://a.test/'], ('good', '200'))
+        self.assertFalse(red)
+
+    def test_verdict(self):
+        good, refused, gone = f'{self.url}/200', f'{self.url}/403', f'{self.url}/404'
+        _, (text, red) = self.run_links(good, refused)
+        self.assertFalse(red, text)
+        self.assertIn(f'## Tolerated (1)\n\n- 403: `{refused}` on `index.html`', text)
+        _, (text, red) = self.run_links(good, gone)
+        self.assertTrue(red)
+        self.assertIn(f'## Dead (1)\n\n- 404: `{gone}` on `index.html`', text)
+        for addresses, message in (((), 'No link found.'), ((refused,), 'No good link')):
+            with self.subTest(message):
+                _, (text, red) = self.run_links(*addresses)
+                self.assertTrue(red)
+                self.assertIn(message, text)
+
+    def test_address_with_accents(self):
+        results, _ = self.run_links(f'{self.url}/200/dépôts à%20voir')
+        self.assertEqual(list(results.values()), [('good', '200')])
+        self.assertEqual(self.server.seen[0][0], '/200/d%C3%A9p%C3%B4ts%20%C3%A0%20voir')
+
+    def test_invalid_address(self):
+        found = faults({'index.html': '<a href="http://[no">x</a><a href="http://a..b/">x</a>'
+                                      '<a href="http://127.0.0.1:no/">x</a><a href="http://127.0.0.1:99999/">x</a>'},
+                       checker=links.find_links)
+        results = links.ask_all(found, delays=(), pause=0)
+        self.assertEqual(set(results.values()), {('dead', 'invalid address')})
+        self.assertEqual(len(results), 4)
+
+    def test_report_keeps_its_layout(self):
+        self.assertEqual(links.code('a`b\nc é'), '`a%60b%0Ac é`')
 
 
 if __name__ == '__main__':
