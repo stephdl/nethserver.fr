@@ -165,7 +165,7 @@ Les cartes sont dans `data/applications.yaml`. Une carte a quatre champs :
 - `usage` : le besoin, par exemple « Vos fichiers ».
 - `applications` : les applications. La page ajoute « avec » devant.
 - `remplace` : le service remplacé. La page ajoute « Remplace » devant et le point final.
-- `origine` : le dépôt d'où vient l'application.
+- `origine` : comment obtenir l'application. Reprenez les mots de la section « D'où viennent les applications » de la page Applications.
 
 Chaque carte s'affiche sur la page Applications. Elle s'affiche aussi sur l'accueil si elle a un bloc `accueil`. Ce bloc donne un texte plus court. Il remplace seulement les champs qu'il contient. L'ordre du fichier est l'ordre d'affichage.
 

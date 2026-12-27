@@ -14,7 +14,8 @@
 
   <section class="alt" aria-label="Applications par usage">
     <div class="wrap">
-      <ul class="boxes flush">
+      <p class="more flush"><a href="#depots">D’où viennent les applications&nbsp;?</a></p>
+      <ul class="boxes">
         {{- range hugo.Data.applications }}
         <li class="box"><h2>{{ .usage }}</h2><p class="app">avec {{ .applications }}</p><p class="instead">Remplace {{ .remplace }}.</p><p class="from">{{ .origine }}</p></li>
         {{- end }}
@@ -26,11 +27,12 @@
     <div class="wrap">
       <h2 id="t-dep">D’où viennent les applications</h2>
       <dl class="legend">
-        <div><dt>Dépôt officiel</dt><dd>L’application est proposée dès l’installation.</dd></div>
-        <div><dt>NethForge</dt><dd>C’est le dépôt de la communauté NethServer. Vous l’activez dans les réglages.</dd></div>
-        <div><dt>Dépôt tiers</dt><dd>Un membre publie l’application. Vous ajoutez son dépôt à la main. Ni Nethesis ni la communauté ne l’ont relue. Regardez qui la maintient.</dd></div>
+        <div><dt>Proposée dès l’installation</dt><dd>L’application vient du dépôt officiel de NethServer. Vous n’avez rien à ajouter.</dd></div>
+        <div><dt>À activer dans les réglages (NethForge)</dt><dd>NethForge est le dépôt de la communauté NethServer. Vous l’activez dans les réglages.</dd></div>
+        <div><dt>À ajouter à la main (dépôt tiers)</dt><dd>Un membre publie l’application. Vous ajoutez son dépôt à la main. Ni Nethesis ni la communauté ne l’ont relue. Regardez qui la maintient.</dd></div>
       </dl>
       <p class="more"><a href="https://nethserver.github.io/ns8-apps/">Voir les 250 applications et plus du catalogue</a> (certaines descriptions sont en anglais)</p>
+      <div class="actions"><a class="btn plate" href="{{ relURL "installer/" }}">Voir les étapes d’installation</a></div>
     </div>
   </section>
 {{ end }}

@@ -1,7 +1,7 @@
 - usage: Vos fichiers
   applications: Nextcloud ou Samba
   remplace: Google Drive ou un NAS
-  origine: Dépôt officiel
+  origine: Proposée dès l’installation
   accueil:
     applications: Nextcloud
     remplace: Google Drive
@@ -9,66 +9,66 @@
 - usage: Vos e-mails
   applications: Mail et Roundcube ou SOGo
   remplace: Gmail
-  origine: "Mail et Roundcube\u00a0: dépôt officiel. SOGo\u00a0: NethForge"
+  origine: "Mail et Roundcube\u00a0: proposées dès l’installation. SOGo\u00a0: à activer dans les réglages (NethForge)"
   accueil:
     applications: Mail
-    origine: Dépôt officiel
+    origine: Proposée dès l’installation
 
 - usage: Votre agenda et vos contacts
   applications: WebTop ou SOGo
   remplace: Google Agenda
-  origine: "WebTop\u00a0: dépôt officiel. SOGo\u00a0: NethForge"
+  origine: "WebTop\u00a0: proposée dès l’installation. SOGo\u00a0: à activer dans les réglages (NethForge)"
   accueil:
     applications: WebTop
-    origine: Dépôt officiel
+    origine: Proposée dès l’installation
 
 - usage: Vos discussions d’équipe
   applications: Mattermost
   remplace: Slack
-  origine: Dépôt officiel
+  origine: Proposée dès l’installation
 
 - usage: Vos documents à plusieurs
   applications: Collabora Online, dans Nextcloud, ou CryptPad
   remplace: Google Docs et Microsoft 365
-  origine: "Collabora\u00a0: NethForge. CryptPad\u00a0: dépôt tiers"
+  origine: "Collabora\u00a0: à activer dans les réglages (NethForge). CryptPad\u00a0: à ajouter à la main (dépôt tiers)"
 
 - usage: Vos mots de passe
   applications: Vaultwarden ou Passbolt
   remplace: LastPass
-  origine: NethForge
+  origine: À activer dans les réglages (NethForge)
   accueil:
     applications: Vaultwarden
 
 - usage: Votre site web
   applications: WordPress, Webserver ou LAMP
   remplace: un hébergement web mutualisé
-  origine: NethForge
+  origine: À activer dans les réglages (NethForge)
 
 - usage: Vos visios
   applications: Jitsi ou BigBlueButton
   remplace: Zoom
-  origine: Dépôt tiers
+  origine: À ajouter à la main (dépôt tiers)
   accueil:
     applications: Jitsi
 
 - usage: Vos photos
   applications: Immich
   remplace: Google Photos
-  origine: Dépôt tiers
+  origine: À ajouter à la main (dépôt tiers)
 
 - usage: Vos devis et factures
   applications: Dolibarr ou Odoo
   remplace: un logiciel de gestion en ligne
-  origine: Dépôt tiers
+  origine: À ajouter à la main (dépôt tiers)
   accueil:
     applications: Dolibarr
 
-- usage: Votre parc et vos tickets
+- usage: Votre matériel et vos demandes d’aide
   applications: GLPI ou Zammad
   remplace: Zendesk
-  origine: Dépôt tiers
+  origine: À ajouter à la main (dépôt tiers)
 
 - usage: Vos papiers numérisés
   applications: Paperless-ngx
   remplace: les classeurs et les scans éparpillés
-  origine: NethForge
+  origine: À activer dans les réglages (NethForge)
