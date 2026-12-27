@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build the site and check it: links, images, outside resources, accessibility."""
+"""Build the site and check it: links, images, outside resources, SEO, accessibility."""
 import json, os, re, subprocess, sys, tempfile, threading, tomllib
 from functools import partial
 from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
+from xml.etree import ElementTree
 
 REPO = Path(__file__).resolve().parent.parent
 PREVIEW_URL = 'https://exemple.test/a/b/'
@@ -18,7 +19,8 @@ LINK_ONLY = {'canonical', 'alternate', 'me', 'license', 'author', 'help', 'prev'
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__()
-        self.tags, self.ids = [], set()
+        self.tags, self.ids, self.titles = [], set(), []
+        self._svg, self._in_title = 0, False
         self.feed(text)
         self.close()
 
@@ -27,6 +29,22 @@ class Page(HTMLParser):
         self.tags.append((tag, attrs))
         if 'id' in attrs:
             self.ids.add(attrs['id'])
+        if tag == 'svg':
+            self._svg += 1
+        # A <title> inside a drawing names the drawing, not the page.
+        elif tag == 'title' and not self._svg:
+            self._in_title = True
+            self.titles.append('')
+
+    def handle_endtag(self, tag):
+        if tag == 'svg':
+            self._svg -= 1
+        elif tag == 'title':
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.titles[-1] += data
 
 
 def redirect_target(tag, attrs):
@@ -116,6 +134,66 @@ def check(folder, base_url):
     return faults
 
 
+def check_seo(folder, base_url, preview):
+    """Return the search engine faults of the site built in `folder`."""
+    folder = Path(folder)
+    faults, addresses, titles = [], [], {}
+    for f in sorted(folder.rglob('*.html')):
+        name = f.relative_to(folder).as_posix()
+        page = Page(f.read_text(encoding='utf-8'))
+        if any(redirect_target(*tag) for tag in page.tags):
+            continue
+        metas = [(attrs.get('name', '').lower(), attrs.get('content', '')) for tag, attrs in page.tags if tag == 'meta']
+        found = [title.strip() for title in page.titles]
+        if len(found) != 1 or not found[0]:
+            faults.append(f'{name}: one non-empty <title> is needed, found: {found}')
+        elif found[0] in titles:
+            faults.append(f'{name}: same title as {titles[found[0]]}: {found[0]}')
+        else:
+            titles[found[0]] = name
+        found = [content.strip() for key, content in metas if key == 'description']
+        if len(found) != 1 or not found[0]:
+            faults.append(f'{name}: one non-empty description is needed, found: {found}')
+        count = sum(tag == 'h1' for tag, _ in page.tags)
+        if count != 1:
+            faults.append(f'{name}: one h1 is needed, found: {count}')
+        expected = []
+        if name != '404.html':
+            expected = [urljoin(base_url, quote(name.removesuffix('index.html')))]
+            addresses += expected
+        found = [attrs.get('href', '') for tag, attrs in page.tags
+                 if tag == 'link' and 'canonical' in attrs.get('rel', '').lower().split()]
+        if found != expected:
+            faults.append(f'{name}: canonical must be {expected}, found: {found}')
+        noindex = any(key == 'robots' and 'noindex' in re.split(r'[\s,]+', content.lower()) for key, content in metas)
+        if noindex != (preview or name == '404.html'):
+            faults.append(f'{name}: noindex is {"not allowed" if noindex else "missing"}')
+
+    sitemap = folder / 'sitemap.xml'
+    if not sitemap.is_file():
+        faults.append('sitemap.xml: file is missing')
+    else:
+        locs = ElementTree.parse(sitemap).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')
+        found = sorted((loc.text or '').strip() for loc in locs)
+        if found != sorted(addresses):
+            faults.append(f'sitemap.xml: must list {sorted(addresses)}, found: {found}')
+
+    robots = folder / 'robots.txt'
+    if not robots.is_file():
+        faults.append('robots.txt: file is missing')
+    else:
+        rules = []
+        for line in robots.read_text(encoding='utf-8').splitlines():
+            key, _, value = line.split('#')[0].partition(':')
+            rules.append((key.strip().lower(), value.strip()))
+        faults += [f'robots.txt: nothing may be disallowed: {value}'
+                   for key, value in rules if key == 'disallow' and value]
+        address = urljoin(base_url, 'sitemap.xml')
+        if ('sitemap', address) not in rules:
+            faults.append(f'robots.txt: line is missing: Sitemap: {address}')
+    return faults
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -168,15 +246,18 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         temp = Path(temp)
         root = temp / 'preview'
-        builds = [(production_url, temp / 'production'),
-                  (PREVIEW_URL, root / urlsplit(PREVIEW_URL).path.strip('/'))]
+        # Production gets no flag: a stray HUGO_ENVIRONMENT=preview must fail the check.
+        builds = [(production_url, temp / 'production', False),
+                  (PREVIEW_URL, root / urlsplit(PREVIEW_URL).path.strip('/'), True)]
         faults = []
-        for url, folder in builds:
+        for url, folder, preview in builds:
             print(f'Build for {url}', flush=True)
             if subprocess.run([hugo, '--panicOnWarning', '--noBuildLock', '--baseURL', url,
-                               '--destination', folder], cwd=REPO).returncode:
+                               '--destination', folder,
+                               *(['--environment', 'preview'] if preview else [])], cwd=REPO).returncode:
                 sys.exit('The build failed, nothing was checked.')
-            faults += [f'{fault}  [{url}]' for fault in check(folder, url)]
+            found = check(folder, url) + check_seo(folder, url, preview)
+            faults += [f'{fault}  [{url}]' for fault in found]
         faults += accessibility(root, builds[1][1], temp)
 
     print('\n' + ('\n'.join(faults) + f'\n{len(faults)} fault(s).' if faults else 'No fault.'))

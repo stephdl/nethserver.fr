@@ -57,13 +57,17 @@ python3 checks/check.py
 python3 checks/test_check.py
 ```
 
-`check.py` construit le site et cherche :
+`check.py` construit le site deux fois. La seconde construction est un aperçu. Il cherche :
 
 - les liens internes cassés et les ancres absentes ;
 - les images sans texte alternatif ;
 - les ressources chargées depuis un autre domaine ;
 - les adresses vides, par exemple `src=""` ;
 - les éléments `<style>` et `<base>`, et les attributs `style=` ;
+- les titres absents ou en double, les descriptions vides, et les pages sans un seul `h1` ;
+- les adresses canoniques fausses ;
+- les `noindex` en trop ou absents ;
+- les erreurs dans `sitemap.xml` et `robots.txt` ;
 - les erreurs d'accessibilité WCAG 2 AA, en mode clair et en mode sombre.
 
 Les nouvelles pages sont vérifiées sans rien déclarer. Une page de redirection, par exemple un alias de Hugo, n'est pas testée pour l'accessibilité. Son nom est affiché et sa cible est vérifiée. Les liens vers d'autres sites ne sont pas testés. GitHub lance la même commande sur chaque pull request.
