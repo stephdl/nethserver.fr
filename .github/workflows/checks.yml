@@ -87,7 +87,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      pages: write
       pull-requests: read
     concurrency:
       group: gh-pages
@@ -159,15 +158,5 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit --quiet -m "chore: publish pr-$NUMBER"
             git push origin gh-pages
-          fi
-
-          # A push made with the workflow token may not start a Pages build.
-          if REPLY=$(gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>&1); then
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          elif [[ $REPLY == *"(HTTP 404)"* ]]; then
-            echo "::warning::GitHub Pages is off, the previews are not online"
-          else
-            echo "$REPLY"
-            exit 1
           fi
           echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
