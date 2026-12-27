@@ -161,7 +161,14 @@ Un texte qui contient ` : ` doit être entre guillemets doubles. Pour une espace
 
 ## Changer la version de Hugo
 
-Modifiez les deux lignes de `hugo.version`. La somme est dans le fichier `hugo_<version>_checksums.txt` de la [publication Hugo](https://github.com/gohugoio/hugo/releases). Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
+Dependabot ne suit pas Hugo. Changez sa version à la main :
+
+1. Ouvrez les [publications de Hugo](https://github.com/gohugoio/hugo/releases). Choisissez la plus récente, sauf « Pre-release ». Lisez ses notes.
+2. Dans `hugo.version`, écrivez la version sans le `v` dans `HUGO_VERSION`.
+3. Écrivez la somme dans `HUGO_SHA256`. Elle est dans le fichier `hugo_<version>_checksums.txt` de la publication. Prenez celle de l'archive `linux-amd64.tar.gz`, sans `extended`.
+4. Installez cette version, voir « Obtenir Hugo ».
+5. Lancez `python3 checks/check.py`, voir « Vérifier le site ». Puis regardez les pages avec `~/.local/bin/hugo server`.
+6. Ouvrez une pull request. Si `checks` est vert, regardez l'aperçu, puis fusionnez.
 
 ## Licences
 
