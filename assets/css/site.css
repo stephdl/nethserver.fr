@@ -62,6 +62,8 @@ ul, ol { list-style: none; }
 a { color: var(--link); text-underline-offset: .2em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+/* main ne reçoit le focus que par le lien d'évitement, ce n'est pas une commande. */
+main:focus-visible { outline: none; }
 [id] { scroll-margin-top: 1.5rem; }
 section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .alt { background: var(--alt); }
