@@ -77,6 +77,22 @@ jobs:
           overwrite: true
           retention-days: 1
 
+      # No continue-on-error: on main a failed build must turn the checks red.
+      - name: Build the site
+        if: github.event_name == 'push'
+        run: ~/.local/bin/hugo --panicOnWarning --destination "$RUNNER_TEMP/site"
+
+      - name: Keep the site for the next job
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          if-no-files-found: error
+          overwrite: true
+          # GitHub allows a rerun for 30 days.
+          retention-days: 30
+
   preview:
     name: preview
     needs: checks
@@ -160,3 +176,102 @@ jobs:
             git push origin gh-pages
           fi
           echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: publish
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: production
+      # By default only one job can wait, and the others are cancelled.
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+
+      - name: Check the files
+        run: |
+          cd "$RUNNER_TEMP/site"
+          for FILE in index.html 404.html sitemap.xml robots.txt; do
+            if [ ! -f "$FILE" ]; then
+              echo "::error::$FILE is missing"
+              exit 1
+            fi
+          done
+          REFUSED=$(find . ! -type f ! -type d -o -name '.?*')
+          if [ -n "$REFUSED" ]; then
+            echo "::error::Links, special files and hidden files are not allowed"
+            echo "$REFUSED"
+            exit 1
+          fi
+          NOINDEX=$(find . -name '*.html' -exec grep -qiE '<meta[^>]*noindex' {} \; -print)
+          if [ "$NOINDEX" != ./404.html ]; then
+            echo "::error::Only the 404 page must have noindex"
+            echo "$NOINDEX"
+            exit 1
+          fi
+          if ! grep -qF '<link rel="canonical" href="https://www.nethserver.fr/">' index.html; then
+            echo "::error::The base URL is not https://www.nethserver.fr/"
+            exit 1
+          fi
+
+      - name: Publish the site
+        run: |
+          gh auth setup-git
+          URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
+          PRODUCTION=$RUNNER_TEMP/production
+          FOUND=0
+          git ls-remote --exit-code "$URL" refs/heads/production || FOUND=$?
+          case $FOUND in
+            0) git clone --depth 1 --branch production "$URL" "$PRODUCTION" ;;
+            2)
+              git init --initial-branch production "$PRODUCTION"
+              git -C "$PRODUCTION" remote add origin "$URL"
+              ;;
+            *)
+              echo "::error::Cannot read the production branch"
+              exit 1
+              ;;
+          esac
+
+          cd "$PRODUCTION"
+          if [ "$FOUND" = 0 ]; then
+            OLD=$(cat public/version.txt || true)
+            if ! [[ $OLD =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::public/version.txt in production is not a full commit"
+              exit 1
+            fi
+            # GitHub does not guarantee the order of the waiting jobs, only the history of main does.
+            git fetch --quiet origin refs/heads/main
+            PUBLISHED=0
+            git merge-base --is-ancestor "$GITHUB_SHA" "$OLD" || PUBLISHED=$?
+            case $PUBLISHED in
+              0)
+                echo "Nothing published: production already has $OLD, which is this commit or a newer one." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              1) ;;
+              *)
+                echo "::error::Cannot compare $GITHUB_SHA with the published commit $OLD"
+                exit 1
+                ;;
+            esac
+          fi
+
+          git rm -r --quiet --ignore-unmatch .
+          cp -r "$RUNNER_TEMP/site" public
+          printf '%s' "$GITHUB_SHA" > public/version.txt
+          git add --all
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "chore: publish $GITHUB_SHA"
+          git push origin production
+          echo "Published: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

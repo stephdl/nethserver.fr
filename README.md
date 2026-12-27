@@ -86,6 +86,18 @@ Il n'y a pas d'aperçu pour une pull request ouverte depuis un fork ou par Depen
 
 Un aperçu peut rester en ligne si la pull request avait un conflit à sa fermeture. La prochaine fermeture d'une pull request du dépôt le retire. Pour le retirer tout de suite, relancez une exécution récente du workflow `preview-cleanup`.
 
+## Publier le site
+
+Fusionnez une pull request dans `main`. Si les contrôles passent, GitHub construit le site et l'ajoute à la branche `production`, dans le dossier `public/`. Si un contrôle échoue, `production` ne change pas.
+
+Ne modifiez jamais la branche `production` à la main.
+
+Le fichier `public/version.txt` contient le commit de `main` qui est publié. Si deux fusions sont très proches, la plus récente peut être publiée seule. Elle contient aussi les changements de l'autre.
+
+Pour revenir en arrière, cliquez sur « Revert » dans la pull request fusionnée. Puis fusionnez la nouvelle pull request. Relancer une ancienne exécution ne revient pas en arrière.
+
+Si la publication échoue, ouvrez l'exécution du workflow `checks` dans l'onglet Actions. Puis cliquez sur « Re-run failed jobs ». C'est possible pendant 30 jours.
+
 ## Modifier un texte
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
