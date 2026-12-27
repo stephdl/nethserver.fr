@@ -31,6 +31,14 @@ Pour construire le site dans le dossier `public/` :
 ~/.local/bin/hugo --panicOnWarning
 ```
 
+Pour construire un aperçu, à ne pas faire référencer :
+
+```bash
+~/.local/bin/hugo --panicOnWarning --environment preview
+```
+
+Chaque page d'un aperçu a `noindex`. Une construction normale n'en ajoute jamais, sauf sur la page 404.
+
 ## Vérifier le site
 
 Il faut Hugo, installé comme ci-dessus, Python 3.11 ou plus et Node 22.13+ ou 24+.
@@ -65,6 +73,8 @@ Sur Ubuntu, Chrome peut afficher « No usable sandbox ». La [page de Chromium](
 ## Modifier un texte
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
+
+Chaque titre doit être unique. Le titre et la description servent aussi aux balises Open Graph, lues lors d'un partage.
 
 | Page | Texte | Titre et description |
 |---|---|---|

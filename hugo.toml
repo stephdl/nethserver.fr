@@ -1,4 +1,6 @@
 baseURL = "https://www.nethserver.fr/"
 title = "nethserver.fr"
-disableKinds = ["rss", "sitemap", "taxonomy", "term"]
+locale = "fr-FR"
+disableKinds = ["rss", "taxonomy", "term"]
+enableRobotsTXT = true
 disableHugoGeneratorInject = true
