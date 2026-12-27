@@ -64,11 +64,14 @@ a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 /* main ne reçoit le focus que par le lien d'évitement, ce n'est pas une commande. */
 main:focus-visible { outline: none; }
+/* Dans une phrase, un cadre plus large passe sur les lettres voisines. La marge le sépare du point ou de la virgule. */
+p a:not(.touch), .ways a { margin-right: 2px; }
+p a:not(.touch):focus-visible, .ways a:focus-visible { outline-width: 2px; outline-offset: 0; }
 [id] { scroll-margin-top: 1.5rem; }
 section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .alt { background: var(--alt); }
 .intro { max-width: 40rem; margin-top: 1rem; color: var(--ink-soft); }
-.skip { position: absolute; left: 1rem; top: -5rem; z-index: 2; background: var(--plate); color: var(--plate-ink); padding: .6rem 1rem; }
+.skip { position: absolute; left: max(1rem, 50% - 36rem); top: -5rem; z-index: 2; background: var(--plate); color: var(--plate-ink); padding: .6rem 1rem; }
 .skip:focus { top: 1rem; }
 
 /* Plaque émaillée : filet clair à l'intérieur du bleu. */
@@ -137,6 +140,9 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .more a { font-weight: 700; }
 /* Zone à toucher de 44 px. Sur un lien en ligne, elle ne déplace pas le texte. */
 .touch { padding-block: .75rem; }
+/* Le lien et son texte vont chacun à la ligne quand la largeur manque, le cadre de focus ne barre rien. */
+.beside { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1rem .6rem; }
+.beside .touch { padding-block: .5rem; margin-block: -.5rem; }
 
 /* Étapes */
 .how { display: grid; gap: 3rem; margin-top: 2.75rem; }
