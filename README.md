@@ -126,7 +126,7 @@ Pour réessayer, ouvrez l'exécution du workflow `checks` de la dernière fusion
 
 ## Publier le site
 
-Fusionnez une pull request dans `main`. Si les contrôles passent, GitHub construit le site et l'ajoute à la branche `production`, dans le dossier `public/`. Si un contrôle échoue, `production` ne change pas.
+Fusionnez une pull request dans `main`. GitHub construit le site, puis lance les contrôles. S'ils passent, il ajoute le site à la branche `production`, dans le dossier `public/`. Si un contrôle échoue, `production` ne change pas.
 
 Ne modifiez jamais la branche `production` à la main.
 
@@ -135,6 +135,8 @@ Le fichier `public/version.txt` contient le commit de `main` qui est publié. Si
 Pour revenir en arrière, cliquez sur « Revert » dans la pull request fusionnée. Puis fusionnez la nouvelle pull request. Relancer une ancienne exécution ne revient pas en arrière.
 
 Si la publication échoue, ouvrez l'exécution du workflow `checks` dans l'onglet Actions. Puis cliquez sur « Re-run failed jobs ». C'est possible pendant 30 jours.
+
+Si l'erreur est « None of the provided artifact IDs were found », les fichiers du site ont été supprimés ou remplacés. Ne relancez pas. Regardez d'abord les paquets npm.
 
 ## Installer le serveur
 
