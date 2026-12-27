@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/installer/</loc>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/communaute/</loc>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/applications/</loc>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/mentions-legales/</loc>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/</loc>
+  </url>
+</urlset>
