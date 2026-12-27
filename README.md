@@ -126,6 +126,10 @@ Pour revenir en arrière, cliquez sur « Revert » dans la pull request fusionn�
 
 Si la publication échoue, ouvrez l'exécution du workflow `checks` dans l'onglet Actions. Puis cliquez sur « Re-run failed jobs ». C'est possible pendant 30 jours.
 
+## Installer le serveur
+
+Le guide pour mettre le site sur un NethServer 8 est dans [`serveur/`](serveur/).
+
 ## Modifier un texte
 
 Le texte de chaque page est dans un fichier de `layouts/`. Son titre et sa description sont dans un fichier de `content/`.
