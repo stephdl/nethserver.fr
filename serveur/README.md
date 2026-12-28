@@ -7,6 +7,7 @@ Remplacez partout :
 - `lemp1` par le nom de l'instance ;
 - `<NOEUD>` par le numéro du nœud ;
 - `<IP>` par l'adresse du nœud ;
+- `<PORT>` par le port local de l'instance, et `traefik1` par le nom du Traefik du nœud, voir « Ouvrir au public » ;
 - `<commit>` par un commit de la branche `production`.
 
 Lancez les commandes en `root`. Chaque étape dit où :
@@ -25,7 +26,9 @@ add-module ghcr.io/stephdl/lemp:1.2.0 <NOEUD>
 
 La réponse donne le nom de l'instance, par exemple `lemp1`.
 
-Si le nom `www.nethserver.fr` a déjà une route sur ce nœud, la commande suivante répond `domain_already_used_in_traefik`. Prenez un autre nœud, ou libérez d'abord le nom.
+Si le nom `www.nethserver.fr` a déjà une route sur ce nœud, la commande `configure-module` ci-dessous répond `domain_already_used_in_traefik`. Prenez un autre nœud, ou libérez d'abord le nom.
+
+Si l'ancien site est sur ce nœud, mettez un nom provisoire à la place de `www.nethserver.fr` dans la commande `configure-module` de cette étape, puis suivez l'étape 5 après l'étape 4.
 
 Toujours sur le leader. Les deux mots de passe de MariaDB sont tirés au hasard et ne sont jamais affichés. Le site n'utilise pas de base de données.
 
@@ -101,7 +104,25 @@ runagent -m lemp1 podman exec cron-app cat /etc/cron.d/lemp
 
 La dernière commande affiche la ligne qui commence par `*/10`.
 
-## 5. Vérifier
+## 5. Ancien site sur le même nœud
+
+Cette étape sert seulement si un ancien site est sur le même nœud. Sinon, passez à l'étape 6.
+
+Testez le nouveau site par son port local, sur le nœud. La réponse est un `200` :
+
+```bash
+runagent -m lemp1 sh -c 'curl -sI -H "Host: www.nethserver.fr" "http://127.0.0.1:$TCP_PORT/applications/"'
+```
+
+Avant l'échange des noms, les tests en https de l'étape 6 arrivent sur l'ancien site, car Traefik lui envoie toujours `www.nethserver.fr`.
+
+Le DNS de `www.nethserver.fr` doit déjà pointer vers le nœud. Donnez un autre nom à l'ancien site. Puis donnez `www.nethserver.fr` à l'instance et activez Let's Encrypt, sur le leader :
+
+```bash
+api-cli run module/lemp1/get-configuration | jq '.host = "www.nethserver.fr" | .lets_encrypt = true' | api-cli run module/lemp1/configure-module --data -
+```
+
+## 6. Vérifier
 
 ### Pages et adresses
 
@@ -170,7 +191,55 @@ runagent -m lemp1 restic-wrapper ls latest | grep -E '^/(state/crontab|state/ngi
 
 La seconde commande affiche quatre lignes : la crontab, le fichier nginx, et deux fichiers de `/app`.
 
-## 6. Retour en arrière d'urgence
+## 7. Ouvrir au public
+
+### Let's Encrypt
+
+Après l'échange de l'étape 5, cette commande n'est pas nécessaire.
+
+Quand le DNS de `www.nethserver.fr` pointe vers le nœud, sur le leader :
+
+```bash
+api-cli run module/lemp1/get-configuration | jq '.lets_encrypt = true' | api-cli run module/lemp1/configure-module --data -
+```
+
+Les mots de passe actuels sont gardés. Les services redémarrent. Si le certificat est refusé, l'action échoue : la route ne change pas. Corrigez le DNS et relancez la commande.
+
+### Autres noms
+
+Le module ne prend qu'un nom. `nethserver.fr`, `nethserver.eu` et `www.nethserver.eu` ont chacun une route Traefik vers le port local de l'instance, et nginx fait le `301`. Le DNS de chaque nom doit d'abord pointer vers le nœud.
+
+Sur le nœud, pour avoir le port :
+
+```bash
+runagent -m lemp1 sh -c 'echo $TCP_PORT'
+```
+
+Sur le leader, pour avoir le nom du Traefik du nœud, par exemple `traefik1` :
+
+```bash
+redis-cli get node/<NOEUD>/default_instance/traefik
+```
+
+Toujours sur le leader :
+
+```bash
+for nom in nethserver.fr nethserver.eu www.nethserver.eu; do
+api-cli run module/traefik1/set-route --data - <<FIN
+{"instance": "$nom", "host": "$nom", "url": "http://127.0.0.1:<PORT>", "lets_encrypt": true, "lets_encrypt_check": true, "http2https": true, "user_created": true}
+FIN
+done
+```
+
+Sur votre poste, sans `-k`, pour vérifier aussi le certificat :
+
+```bash
+for nom in nethserver.fr nethserver.eu www.nethserver.eu; do curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" "https://$nom/applications/?a=1"; done
+```
+
+Trois lignes `301 https://www.nethserver.fr/applications/?a=1`.
+
+## 8. Retour en arrière d'urgence
 
 Le retour normal est le « Revert » d'une pull request, voir le [README](../README.md#publier-le-site). Utilisez cette étape seulement s'il faut agir tout de suite. Tout se passe sur le nœud.
 
@@ -215,11 +284,15 @@ La ligne commence de nouveau par `*/10`. 10 minutes plus tard, cette commande af
 runagent -m lemp1 podman exec --user www-data --workdir /app php-fpm-app cat public/version.txt
 ```
 
-## 7. Ensuite
+## 9. Ensuite
 
 Après une mise à jour du module, il n'y a rien à faire.
 
 Après une restauration, l'instance peut avoir un nouveau nom. Utilisez-le dans les commandes. Le cron remet la version actuelle en 10 minutes. Si la sauvegarde date d'un retour en arrière, la ligne du cron est encore commentée. Avec Let's Encrypt activé, la restauration échoue si le DNS ne pointe pas vers le nœud.
+
+Après une nouvelle installation ou une restauration, le port de l'instance peut changer. Les routes des autres noms visent alors l'ancien port. Relancez les commandes « Autres noms » de l'étape 7 avec le nouveau port.
+
+Le fichier de vérification Google n'existe que sur le serveur, dans `/app/public`, pas dans le dépôt. Les mises à jour ne l'effacent pas, car git laisse les fichiers qu'il ne connaît pas. Après une nouvelle installation, remettez-le.
 
 Si le site ne se met plus à jour, lisez les derniers messages du cron, sur le nœud :
 
