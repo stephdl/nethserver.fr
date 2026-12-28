@@ -1,0 +1,9 @@
+{{- $data := dict "@context" "https://schema.org" }}
+{{- if .IsHome }}
+{{- $data = merge $data (dict "@type" "WebSite" "name" site.Title "url" .Permalink "inLanguage" "fr") }}
+{{- else }}
+{{- $data = merge $data (dict "@type" "BreadcrumbList" "itemListElement" (slice
+  (dict "@type" "ListItem" "position" 1 "name" "Accueil" "item" site.Home.Permalink)
+  (dict "@type" "ListItem" "position" 2 "name" .LinkTitle "item" .Permalink))) }}
+{{- end -}}
+<script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>

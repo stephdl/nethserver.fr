@@ -39,6 +39,10 @@ Pour construire un aperçu, à ne pas faire référencer :
 
 Chaque page d'un aperçu a `noindex`. Une construction normale n'en ajoute jamais, sauf sur la page 404.
 
+## Modifier une page
+
+Quand vous changez le texte d'une page, mettez la date du jour dans `lastmod`, en haut de son fichier dans `content/`. Cette date va dans `sitemap.xml`. Hugo ne peut pas la trouver seul, car les textes sont dans `layouts/`.
+
 ## Vérifier le site
 
 Il faut Hugo, installé comme ci-dessus, Python 3.11 ou plus et Node 22.13+ ou 24+.
