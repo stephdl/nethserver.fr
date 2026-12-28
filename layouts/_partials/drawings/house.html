@@ -18,7 +18,7 @@
       <circle class="s-thing2" cx="452" cy="157.5" r="7"/>
       <rect class="s-stone" x="374" y="208" width="152" height="12"/>
       <use href="#volet" x="324" y="46" width="56" height="162"/><use href="#volet" x="520" y="46" width="56" height="162"/>
-      <rect class="s-plate" x="400" y="232" width="100" height="32" rx="4"/><text class="label" x="450" y="254">agenda</text>
+      {{ if eq .Layout "souverainete-des-donnees" }}<rect class="s-plate" x="380" y="232" width="140" height="32" rx="4"/><text class="label" x="450" y="254">vos données</text>{{ else }}<rect class="s-plate" x="400" y="232" width="100" height="32" rx="4"/><text class="label" x="450" y="254">agenda</text>{{ end }}
       <!-- Visio -->
       <rect class="s-stone" x="82" y="312" width="136" height="160"/>
       <rect class="s-glass" x="92" y="322" width="116" height="140"/>

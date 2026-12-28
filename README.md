@@ -155,6 +155,7 @@ Chaque titre doit être unique. Le titre et la description servent aussi aux bal
 | Installer | `layouts/installer.html` | `content/installer.md` |
 | Communauté | `layouts/communaute.html` | `content/communaute.md` |
 | Remplacer Google | `layouts/remplacer-google.html` | `content/remplacer-google.md` |
+| Souveraineté des données | `layouts/souverainete-des-donnees.html` | `content/souverainete-des-donnees.md` |
 | Mentions légales | `layouts/mentions-legales.html` | `content/mentions-legales.md` |
 | Page introuvable (404) | `layouts/404.html` | `layouts/404.html` |
 
