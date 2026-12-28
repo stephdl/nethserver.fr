@@ -45,11 +45,10 @@
   origine: À activer dans les réglages (NethForge)
 
 - usage: Vos visios
-  applications: Jitsi ou BigBlueButton
+  applications: BigBlueButton ou Jitsi
   remplace: Zoom
   origine: À ajouter à la main (dépôt tiers)
-  accueil:
-    applications: Jitsi
+  accueil: {}
 
 - usage: Vos photos
   applications: Immich
@@ -72,3 +71,8 @@
   applications: Paperless-ngx
   remplace: les classeurs et les scans éparpillés
   origine: À activer dans les réglages (NethForge)
+
+- usage: Vos rendez-vous
+  applications: calrs
+  remplace: Calendly
+  origine: À ajouter à la main (dépôt tiers)
