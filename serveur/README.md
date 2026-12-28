@@ -108,10 +108,10 @@ La dernière commande affiche la ligne qui commence par `*/10`.
 Sur votre poste. `-k` accepte le certificat auto-signé.
 
 ```bash
-for p in / /applications/ /installer/ /communaute/ /mentions-legales/; do curl -k -s -o /dev/null --resolve www.nethserver.fr:443:<IP> -w "%{http_code} $p\n" "https://www.nethserver.fr$p"; done
+for p in / /applications/ /installer/ /communaute/ /mentions-legales/ /remplacer-google/ /souverainete-des-donnees/; do curl -k -s -o /dev/null --resolve www.nethserver.fr:443:<IP> -w "%{http_code} $p\n" "https://www.nethserver.fr$p"; done
 ```
 
-Cinq lignes, toutes en `200`.
+Sept lignes, toutes en `200`.
 
 ```bash
 for p in /absente /css/ /.git/config /index.php; do curl -k -s -o /dev/null --resolve www.nethserver.fr:443:<IP> -w "%{http_code} $p\n" "https://www.nethserver.fr$p"; done

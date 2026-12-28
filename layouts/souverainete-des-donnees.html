@@ -1,0 +1,50 @@
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn">
+      <div>
+        <h1 id="t-page">Gardez la main sur vos données</h1>
+      </div>
+      <svg viewBox="314 26 272 246" aria-hidden="true" focusable="false">
+      {{ partial "drawings/house.html" . }}
+    </svg>
+    </div>
+  </section>
+
+  <section class="compact" aria-labelledby="t-plain">
+    <div class="wrap">
+      <h2 id="t-plain">En clair</h2>
+      <p class="intro">Vos e-mails, vos photos et vos documents sont toujours sur l’ordinateur de quelqu’un. La souveraineté, c’est pouvoir choisir lequel.</p>
+    </div>
+  </section>
+
+  <section class="compact alt" aria-labelledby="t-law">
+    <div class="wrap">
+      <h2 id="t-law">La loi américaine</h2>
+      <p class="intro">Le Cloud Act permet à la justice américaine de demander des données à un fournisseur de services en ligne américain, même si elles sont stockées en Europe.</p>
+    </div>
+  </section>
+
+  <section class="compact" aria-labelledby="t-gdpr">
+    <div class="wrap">
+      <h2 id="t-gdpr">Et le RGPD&nbsp;?</h2>
+      <p class="intro">Une association ou une entreprise doit savoir où sont les données personnelles qu’elle garde, et qui y a accès. Avec votre propre serveur, la réponse est plus simple. Pensez aussi à limiter les accès et à faire les mises à jour.</p>
+    </div>
+  </section>
+
+  <section class="compact alt end" aria-labelledby="t-own">
+    <div class="wrap">
+      <h2 id="t-own">Ce que change votre propre serveur</h2>
+      <ul class="ways intro">
+        <li>Vous choisissez le lieu&nbsp;: chez vous, ou chez un hébergeur européen.</li>
+        <li>Vous décidez qui a un compte.</li>
+        <li>Vos logiciels sont libres&nbsp;: vous pouvez changer d’outil et emporter vos données.</li>
+      </ul>
+      <div class="actions">
+        <a class="btn plate" href="{{ relURL "applications/" }}">Voir les applications</a>
+        <a class="btn btn-line" href="{{ relURL "remplacer-google/" }}">Remplacer les services Google</a>
+      </div>
+      <p class="intro more">Sources&nbsp;: le <a href="https://uscode.house.gov/us/usc/t18/s2713/">texte du Cloud Act</a> (en anglais), le <a href="https://www.cnil.fr/sites/default/files/atoms/files/cnil-guide_association.pdf">guide de la CNIL pour les associations</a> (PDF) et les <a href="https://www.edpb.europa.eu/system/files/documents/2025-11/edpb_guidelines_202402_article48_v2_fr.pdf">lignes directrices européennes sur l’article 48 du RGPD</a> (PDF).</p>
+    </div>
+  </section>
+{{ end }}
