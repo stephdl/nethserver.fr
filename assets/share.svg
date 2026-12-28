@@ -10,7 +10,7 @@
     .l-white { fill: none; stroke: #fff; stroke-width: 2; }
     .label { font: 700 19px "Noto Sans", sans-serif; fill: #fff; text-anchor: middle; }
     .house-number { font: 700 31px "Noto Serif", serif; }
-    .title { font: 700 86px "Noto Serif", serif; letter-spacing: -.02em; fill: #1b2440; }
+    .title { font: 700 64px "Noto Serif", serif; letter-spacing: -.02em; fill: #1b2440; }
   </style>
   <symbol id="volet" viewBox="0 0 56 160">
     <rect class="s-shut" width="56" height="160" rx="2"/>
@@ -18,7 +18,7 @@
   </symbol>
   <path fill="#f2cb72" d="M0 0h1200v616H0z"/>
   <path fill="#8f98a8" d="M0 616h1200v14H0z"/>
-  <text class="title"><tspan x="60" y="240">Hébergez</tspan><tspan x="60" y="342">vos données.</tspan><tspan x="60" y="444">Chez vous.</tspan></text>
+  <text class="title"><tspan x="60" y="258">Le serveur de</tspan><tspan x="60" y="342">votre entreprise.</tspan><tspan x="60" y="426">Chez vous.</tspan></text>
   <svg x="630" y="84" width="570" height="532" viewBox="0 0 600 560">
     <rect class="s-shade" x="0" y="286" width="600" height="8"/>
     
