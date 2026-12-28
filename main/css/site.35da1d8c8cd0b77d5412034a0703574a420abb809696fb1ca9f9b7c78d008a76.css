@@ -195,6 +195,29 @@ footer p + p { margin-top: .4rem; color: var(--ink-soft); max-width: 38rem; }
 footer li a { display: inline-block; padding: .5rem 0; }
 @media (min-width: 48rem) { footer .wrap { grid-template-columns: 1fr auto; } }
 
+/* Remplacer Google : le tableau. Sous 48rem, chaque ligne s'empile et garde ses rôles ARIA. */
+.lead + .lead { margin-top: .9rem; }
+/* Le titre est long : plus petit sur téléphone, pour garder toute la réponse dans le premier écran. */
+@media (max-width: 30rem) { .sign.long { padding-block: 1.75rem 2.25rem; } .sign.long h1 { font-size: 1.85rem; } .sign.long .lead { margin-top: 1rem; } }
+.swap { width: 100%; margin-top: 2.5rem; border-collapse: separate; border-spacing: 0; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; text-align: left; }
+.swap thead th { background: var(--plate); color: var(--plate-ink); font-weight: 700; padding: .8rem 1.4rem; }
+.swap tbody th { font: 700 1.3rem/1.2 var(--display); }
+.swap .app { font-weight: 700; }
+@media (min-width: 48rem) {
+  .swap tbody th, .swap td { vertical-align: top; padding: 1.3rem 1.4rem; }
+  .swap tbody tr + tr > * { border-top: 1px solid var(--line); }
+  .swap thead th:first-child { width: 34%; }
+  .swap tbody th { padding-top: 1.35rem; }
+}
+@media (max-width: 47.99rem) {
+  .swap, .swap tbody, .swap tr, .swap tbody th, .swap td { display: block; }
+  .swap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .swap tbody th { background: var(--plate); color: var(--plate-ink); padding: .7rem 1.2rem; }
+  .swap td { padding: 1rem 1.2rem 1.3rem; }
+}
+/* Le bouton secondaire hors de la façade */
+.end .btn-line { color: var(--ink); }
+
 /* Dessins */
 .s-stone { fill: var(--stone); } .s-shade { fill: var(--wall-shade); } .s-wall { fill: var(--wall); }
 .s-shut { fill: var(--shutter); } .s-shutd { fill: var(--shutter-dark); }
