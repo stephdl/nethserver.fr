@@ -2,18 +2,25 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://stephdl.github.io/nethserver.fr/main/souverainete-des-donnees/</loc>
-  </url><url>
-    <loc>https://stephdl.github.io/nethserver.fr/main/installer/</loc>
-  </url><url>
-    <loc>https://stephdl.github.io/nethserver.fr/main/communaute/</loc>
-  </url><url>
     <loc>https://stephdl.github.io/nethserver.fr/main/applications/</loc>
-  </url><url>
-    <loc>https://stephdl.github.io/nethserver.fr/main/mentions-legales/</loc>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://stephdl.github.io/nethserver.fr/main/</loc>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://stephdl.github.io/nethserver.fr/main/remplacer-google/</loc>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/souverainete-des-donnees/</loc>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/communaute/</loc>
+    <lastmod>2026-12-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/installer/</loc>
+    <lastmod>2026-12-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://stephdl.github.io/nethserver.fr/main/mentions-legales/</loc>
+    <lastmod>2026-12-26T00:00:00+00:00</lastmod>
   </url>
 </urlset>
