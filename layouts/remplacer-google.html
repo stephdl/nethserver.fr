@@ -1,0 +1,72 @@
+{{ define "sprite" }}{{ partial "drawings/sprite.html" . }}{{ end }}
+{{ define "main" }}
+  <section class="facade" aria-labelledby="t-page">
+    <div class="wrap sign drawn long">
+      <div>
+        <h1 id="t-page">Remplacer les services Google par votre propre serveur</h1>
+        <p class="lead">Oui, c’est possible. NethServer&nbsp;8 réunit vos fichiers, vos e-mails, votre agenda et vos photos sur un serveur à vous, à la maison ou loué.</p>
+        <p class="lead">Commencez par vos fichiers, avec Nextcloud. Gardez Gmail pour le moment.</p>
+      </div>
+      <svg viewBox="314 26 272 246" aria-hidden="true" focusable="false">
+      {{ partial "drawings/house.html" . }}
+    </svg>
+    </div>
+  </section>
+
+  <section class="alt" id="tableau" aria-labelledby="t-table">
+    <div class="wrap">
+      <h2 id="t-table">Quelle application pour quel service&nbsp;?</h2>
+      <table class="swap" role="table" aria-labelledby="t-table">
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col" role="columnheader">Chez Google</th><th scope="col" role="columnheader">Sur votre serveur</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Drive</th>
+            <td role="cell"><p class="app">Nextcloud</p><p>Rangez vos fichiers et partagez-les par un simple lien.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Docs, Sheets et Slides</th>
+            <td role="cell"><p class="app">Collabora dans Nextcloud, ou CryptPad</p><p>Écrivez à plusieurs dans le même document.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Forms</th>
+            <td role="cell"><p class="app">CryptPad</p><p>Créez un formulaire ou un sondage, puis envoyez le lien.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Gmail</th>
+            <td role="cell"><p class="app">Mail et Roundcube, ou SOGo</p><p>Recevez et lisez vos e-mails, avec un filtre contre le spam.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Agenda et Contacts</th>
+            <td role="cell"><p class="app">SOGo, WebTop ou Nextcloud</p><p>Partagez un agenda et des contacts, avec Nextcloud si vous gardez Gmail.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Rendez-vous Google Agenda</th>
+            <td role="cell"><p class="app">calrs</p><p>Partagez un lien, et chacun réserve un créneau libre dans votre agenda.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Meet</th>
+            <td role="cell"><p class="app">BigBlueButton ou Jitsi</p><p>Prenez BigBlueButton pour les réunions et les cours, Jitsi pour un appel simple.</p></td>
+          </tr>
+          <tr role="row">
+            <th scope="row" role="rowheader">Google Photos</th>
+            <td role="cell"><p class="app">Immich</p><p>Envoyez les photos de votre téléphone sur votre serveur.</p></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="more beside">Certaines de ces applications s’ajoutent à la main. <a class="touch" href="{{ relURL "applications/#depots" }}">Voir d’où elles viennent</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="t-go">
+    <div class="wrap">
+      <h2 id="t-go">Prêt pour un premier service&nbsp;?</h2>
+      <p class="intro">Le logiciel est libre et gratuit. Il vous faut un serveur, un nom de domaine et un peu de temps. La visio et les photos demandent un serveur plus puissant.</p>
+      <div class="actions">
+        <a class="btn plate" href="{{ relURL "installer/" }}">Installer NethServer</a>
+        <a class="btn btn-line" href="{{ relURL "communaute/" }}">Rejoindre la communauté</a>
+      </div>
+    </div>
+  </section>
+{{ end }}
