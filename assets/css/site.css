@@ -121,6 +121,8 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .house { display: block; width: 100%; max-width: 36rem; height: auto; margin-inline: auto; }
 @media (min-width: 60rem) {
   .hero { grid-template-columns: 1.08fr 1fr; gap: 3rem; padding-top: 1.5rem; }
+  /* « votre entreprise. » doit tenir sur une ligne, sinon la maison descend sous le titre. */
+  .hero h1 { font-size: min(.5rem + 4.5vw, 4.1rem); }
   .hero-text { align-self: center; padding-block: 1rem 4rem; }
   .house { align-self: end; }
 }
@@ -157,7 +159,10 @@ section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .need dd { padding-bottom: .9rem; }
 .need .src { border-top: 1px solid var(--line); padding-top: .9rem; }
 .after { margin-top: 2.75rem; font-size: 1.25rem; font-weight: 700; }
-@media (min-width: 60rem) { .how { grid-template-columns: 1.15fr 1fr; gap: 4.5rem; } }
+@media (min-width: 60rem) {
+  .how { grid-template-columns: 1.15fr 1fr; gap: 4.5rem; }
+  .steps.brief { align-content: space-between; }
+}
 
 /* Pour qui */
 .who { display: grid; gap: 3rem; margin-top: 2.75rem; }
