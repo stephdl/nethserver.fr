@@ -70,6 +70,7 @@ p a:not(.touch):focus-visible, .ways a:focus-visible { outline-width: 2px; outli
 [id] { scroll-margin-top: 1.5rem; }
 section { padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem); }
 .alt { background: var(--alt); }
+.compact { padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
 .intro { max-width: 40rem; margin-top: 1rem; color: var(--ink-soft); }
 .skip { position: absolute; left: max(1rem, 50% - 36rem); top: -5rem; z-index: 2; background: var(--plate); color: var(--plate-ink); padding: .6rem 1rem; }
 .skip:focus { top: 1rem; }
