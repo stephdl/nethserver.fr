@@ -1,5 +1,5 @@
 ---
-title: "NethServer 8 en français : hébergez vos données chez vous"
-description: "NethServer 8 réunit vos e-mails, vos fichiers, votre agenda et vos visios sur un serveur à vous. Un logiciel libre et gratuit, présenté par sa communauté."
+title: "NethServer 8 en français : le serveur libre de votre entreprise"
+description: "NethServer 8 réunit les e-mails, les fichiers, l’agenda et la messagerie de votre entreprise sur un serveur à vous. Un logiciel libre et gratuit."
 lastmod: 2026-12-28
 ---
